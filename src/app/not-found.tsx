@@ -1,15 +1,13 @@
-import { Metadata } from 'next'
-import NotFoundClient from './NotFoundClient'
-
-export const metadata: Metadata = {
-  title: '404 - Page Not Found',
-  description: 'The page you are looking for does not exist.',
-  robots: {
-    index: false,
-    follow: true,
-  },
-}
-
+import Link from 'next/link'
+import { PageIntro, Arrow } from '@/components/Shared'
+export const metadata = { title: 'Page not found — Stavio' }
 export default function NotFound() {
-  return <NotFoundClient />
+  return (
+    <div className="wrap block">
+      <PageIntro label="404" title="Page not found" />
+      <Link className="line" href="/work">
+        Browse work <Arrow />
+      </Link>
+    </div>
+  )
 }

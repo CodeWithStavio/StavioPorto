@@ -1,0 +1,232 @@
+/* The phone files include the original shell and status bar. */
+.iphone {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  grid-template-rows: minmax(0, 1fr);
+}
+.proof .iphone img {
+  filter: drop-shadow(0 6px 6px #0002);
+}
+.dark .proof .iphone img {
+  filter: drop-shadow(0 0 1px #ffffff90) drop-shadow(0 5px 8px #0006);
+}
+.proof > div {
+  transition: transform 0.48s var(--ease);
+}
+@media (hover: hover) {
+  .thumbs button:hover .proof > div {
+    transform: translateY(-0.8%) scale(1.025);
+  }
+}
+
+/* A front-facing 16:10 display. The camera, hinge and base stay outside the capture. */
+.macbook {
+  width: 100%;
+  aspect-ratio: 1.75;
+  position: relative;
+  isolation: isolate;
+}
+.macbook::before {
+  content: '';
+  position: absolute;
+  inset: 95% 0 -5%;
+  background: radial-gradient(ellipse closest-side, #15131970, transparent);
+  z-index: -1;
+}
+.mac-lid {
+  position: absolute;
+  inset: 0 7.7% 4.5%;
+  border-radius: 3.3% 3.3% 1.15% 1.15% / 5% 5% 1.7% 1.7%;
+  background: linear-gradient(
+    103deg,
+    #949392,
+    #f6f6f5 4%,
+    #7d7e81 13%,
+    #cacbce 44%,
+    #77787a 80%,
+    #e0e1e4 97%,
+    #747577
+  );
+  box-shadow: 0 1px 3px #0003;
+}
+.mac-lid::before {
+  content: '';
+  position: absolute;
+  inset: 0.6% 0.4% 0;
+  background: linear-gradient(120deg, #222 0%, #08080a 38%, #101013);
+  border-radius: 3% 3% 0.8% 0.8% / 4.8% 4.8% 1% 1%;
+}
+.mac-lid::after {
+  content: '';
+  position: absolute;
+  width: 1%;
+  height: 1.55%;
+  top: 1.1%;
+  left: 49.5%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 54% 46%, #344765, #10111d 38%, #070709 56%, #28282a 80%);
+}
+.mac-display {
+  position: absolute;
+  inset: 3.2% 1.8% 3.8%;
+  border-radius: 1.6% 1.6% 0.45% 0.45% / 2.4% 2.4% 0.7% 0.7%;
+  overflow: hidden;
+  background: #101010;
+}
+.macbook[data-product='two-connect'] .mac-display {
+  background: #f6f7fb;
+}
+.macbook[data-product='ee-institution'] .mac-display {
+  background: #172b3b;
+}
+.macbook[data-view='queue'] .mac-display {
+  background: #f8f9fa;
+}
+.mac-base {
+  position: absolute;
+  inset: 95% 0 0;
+  border-radius: 0.25% 0.25% 1.7% 1.7% / 9% 9% 76% 76%;
+  background: linear-gradient(#ffffffab, transparent 11% 51%, #0001 62%, #24232377 90%, #121212a8),
+    linear-gradient(
+      90deg,
+      #69696b,
+      #ededee 0.45%,
+      #939598 1.1%,
+      #c2c3c6 2.9%,
+      #8f9093 8%,
+      #a7a8aa 21%,
+      #bbbcbf 53%,
+      #919296 92%,
+      #bbbdbf 97%,
+      #7e8082 99%,
+      #eee 99.6%,
+      #6e6f73
+    );
+}
+.mac-base::after {
+  content: '';
+  position: absolute;
+  inset: 0 43% 54%;
+  border-radius: 0 0 8% 8% / 0 0 100% 100%;
+  background: linear-gradient(90deg, #646568, #a2a3a6 7%, #a3a4a7 93%, #575859);
+  box-shadow: inset 0 -1px 1px #fff3;
+}
+.gallery-dialog[open] {
+  height: 100dvh;
+  align-items: stretch;
+  overflow: hidden;
+}
+.gallery-dialog .viewer {
+  height: 100%;
+  margin-block: 0;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+}
+.gallery-dialog .stage {
+  max-height: none;
+}
+.gallery-dialog .stage:not(.zoom) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  container-type: size;
+}
+.stage:not(.zoom) .macbook {
+  max-width: 175cqh;
+  margin: auto;
+}
+.stage:not(.zoom) .mac-display .frame {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.stage:not(.zoom) .iphone {
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage:not(.zoom) .iphone .frame {
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  width: auto;
+}
+.gallery-dialog .viewer .stage.zoom .frame {
+  width: auto;
+  max-width: max(1380px, 160%);
+  height: auto;
+  max-height: none;
+}
+.gallery-dialog .viewer.portrait .stage.zoom .frame {
+  max-width: max(600px, 125%);
+}
+.stage.zoom :is(.iphone, .macbook, .mac-lid, .mac-display) {
+  display: contents;
+}
+.stage.zoom :is(.macbook, .mac-lid)::before,
+.stage.zoom .mac-lid::after,
+.stage.zoom .mac-base {
+  display: none;
+}
+
+.gallery .show-screens {
+  min-height: 44px;
+  margin: 8px 0 0;
+}
+.gallery .show-screens + .thumbs {
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  .case .thumbs.portrait,
+  .case .thumbs.portrait:has(> :nth-child(4)) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 280px);
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 5px;
+    scrollbar-width: thin;
+    padding: 5px;
+  }
+  .case .thumbs.portrait button {
+    scroll-snap-align: start;
+    align-self: start;
+  }
+  .case .thumbs.portrait button:focus-visible {
+    outline-offset: -2px;
+  }
+  .case .thumbs.portrait button span {
+    justify-content: space-between;
+    text-align: left;
+    font-size: clamp(14px, 3.55vw, 16px);
+  }
+  .case .thumbs.portrait button .arrow {
+    display: block;
+  }
+  .stage:not(.zoom) .macbook {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    max-width: none;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .stage:not(.zoom) .macbook :is(.mac-lid, .mac-display) {
+    display: contents;
+  }
+  .stage:not(.zoom) .macbook::before,
+  .stage:not(.zoom) .mac-lid::before,
+  .stage:not(.zoom) .mac-lid::after,
+  .stage:not(.zoom) .mac-base {
+    display: none;
+  }
+  .stage:not(.zoom) .mac-display .frame {
+    width: auto;
+    height: auto;
+    max-height: 100cqh;
+  }
+}

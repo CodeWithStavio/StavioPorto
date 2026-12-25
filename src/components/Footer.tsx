@@ -1,19 +1,30 @@
-'use client'
-
+import Link from 'next/link'
+import { profile, socials } from '@/constants'
+import { Arrow, Wordmark } from './Shared'
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
-
   return (
-    <footer className="footer">
-      <div className="container">
-        <div className="footer__inner">
-          <span className="footer__copyright">
-            © {currentYear} Mustafa Alhassny
-          </span>
-          <span className="footer__role">
-            Mobile App Developer
-          </span>
+    <footer className="wrap">
+      <div className="end">
+        <Wordmark />
+        <a href={'mailto:' + profile.email}>{profile.email}</a>
+        <div>
+          {socials.map(([name, href]) => (
+            <a target="_blank" rel="noreferrer" key={name} href={href}>
+              {name} <Arrow />
+            </a>
+          ))}
         </div>
+        <Link href="#top" className="circle" aria-label="Back to top">
+          <Arrow dir="top" />
+        </Link>
+      </div>
+      <div className="fine">
+        <span>
+          © {new Date().getFullYear()} {profile.name}
+        </span>
+        <Link href="/">
+          Home <Arrow />
+        </Link>
       </div>
     </footer>
   )

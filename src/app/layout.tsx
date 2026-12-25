@@ -1,84 +1,47 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
+import '@fontsource-variable/manrope'
 import './globals.css'
+import './experience.css'
+import './pages.css'
+import './mockups.css'
+import Backdrop from '@/components/spatial/Backdrop'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
-import CustomCursor from '@/components/CustomCursor'
-import Grid from '@/components/Grid'
-import { ThemeProvider } from '@/components/ThemeProvider'
-import SmoothScroll from '@/components/effects/SmoothScroll'
-import LoadingScreen from '@/components/effects/LoadingScreen'
-import ScrollProgress from '@/components/effects/ScrollProgress'
-import JsonLd from '@/components/JsonLd'
 import Analytics from '@/components/Analytics'
-import { baseMetadata, viewport as viewportConfig } from '@/lib/seo.config'
+import { url } from '@/lib/seo.config'
 
-// ══════════════════════════════════════════════════════════════════════════════
-// VIEWPORT EXPORT (Next.js 14+)
-// ══════════════════════════════════════════════════════════════════════════════
-export const viewport = viewportConfig
+const themeBoot =
+  "try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.remove('dark')}catch{}"
 
-// ══════════════════════════════════════════════════════════════════════════════
-// METADATA EXPORT (SEO)
-// ══════════════════════════════════════════════════════════════════════════════
-export const metadata: Metadata = baseMetadata
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export const metadata: Metadata = {
+  metadataBase: new URL(url),
+  applicationName: 'Stavio',
+  manifest: '/site.webmanifest',
+  icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_BING_VERIFICATION
+      ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_VERIFICATION }
+      : {},
+  },
+}
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
-        {/* Theme flash prevention - must run before body renders */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var theme = localStorage.getItem('theme');
-                  if (theme === 'light') {
-                    document.documentElement.classList.remove('dark');
-                  } else {
-                    document.documentElement.classList.add('dark');
-                  }
-                } catch (e) {
-                  document.documentElement.classList.add('dark');
-                }
-              })();
-            `,
-          }}
-        />
-        {/* Preconnect for performance */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-
-        {/* DNS Prefetch for external resources */}
-        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-        <link rel="dns-prefetch" href="https://www.linkedin.com" />
-        <link rel="dns-prefetch" href="https://github.com" />
-
-        {/* Structured Data (JSON-LD) */}
-        <JsonLd type="home" />
-
-        {/* Analytics */}
-        <Analytics />
+        <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
-      <body>
-        <ThemeProvider>
-          <LoadingScreen>
-            <SmoothScroll>
-              <ScrollProgress />
-              <div className="ambient-glow" aria-hidden="true" />
-              <div className="noise" aria-hidden="true" />
-              <Grid />
-              <CustomCursor />
-              <Navigation />
-              <main id="main-content" tabIndex={-1} style={{ position: 'relative', zIndex: 1, outline: 'none' }} role="main">{children}</main>
-              <Footer />
-            </SmoothScroll>
-          </LoadingScreen>
-        </ThemeProvider>
+      <body id="top">
+        <Backdrop>
+          <Link className="skip" href="#main">
+            Skip to content
+          </Link>
+          <Navigation />
+          <main id="main">{children}</main>
+          <Footer />
+        </Backdrop>
+        <Analytics />
       </body>
     </html>
   )

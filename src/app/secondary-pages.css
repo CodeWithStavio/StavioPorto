@@ -1,0 +1,32 @@
+.secondary-return {
+  margin-top: clamp(24px, 3vw, 48px);
+  min-height: 44px;
+  color: var(--copy);
+}
+
+.secondary-return + .intro {
+  padding-top: clamp(20px, 3vw, 48px);
+}
+
+.lab-page .studies article {
+  border-top: 1px solid var(--rule);
+}
+
+.lab-page :is(.study-summary, .study-finding) {
+  max-width: 44ch;
+  font-size: clamp(16px, 1.15vw, 20px);
+}
+
+.lab-page .study-finding {
+  margin-top: 24px;
+}
+
+.lab-page .study-finding h3 {
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+
+.expertise-research {
+  margin-top: 24px;
+  min-height: 44px;
+}

@@ -1,264 +1,451 @@
-// Centralized data and constants for the portfolio
-
-export const SITE_CONFIG = {
+export const profile = {
   name: 'Mustafa Alhassny',
-  title: 'AI & Full-Stack Developer',
-  email: 'Contact@Stavio.dev',
-  yearsExperience: '3+',
+  title: 'Tech Lead & Full-Stack Engineer',
+  email: 'contact@stavio.dev',
+  bio: 'I lead a team of five developers at Brand in Mark Agency, building mobile and web products from system design to release.',
+  opportunities:
+    'I’m open to full-stack engineering roles, AI/ML internships and freelance projects.',
 }
-
-export const SOCIAL_LINKS = [
-  { name: 'Email', href: 'mailto:Contact@Stavio.dev?subject=Hello%20Mustafa' },
-  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/mustafaalhassny' },
-  { name: 'GitHub', href: 'https://github.com/CodeWithStavio' },
-  { name: 'Instagram', href: 'https://www.instagram.com/mustafa_alhasan_' },
+export const socials = [
+  ['LinkedIn', 'https://www.linkedin.com/in/mustafaalhassny'],
+  ['GitHub', 'https://github.com/CodeWithStavio'],
+  ['Instagram', 'https://www.instagram.com/mustafa_alhasan_'],
 ]
 
-export const NAV_LINKS = [
-  { text: 'Home', href: '/' },
-  { text: 'Work', href: '/work' },
-  { text: 'Contact', href: '/contact' },
+export type Edition = {
+  folder: string
+  name: string
+  description: string
+  contribution: string
+  scenes?: [string, string, string]
+  portrait?: boolean
+  sample?: boolean
+  shots: [string, string][]
+}
+export type Project = {
+  slug: string
+  title: string
+  field: string
+  subject: string
+  role: string
+  category: 'Commercial' | 'Research' | 'Independent'
+  summary: string
+  story: [string, string][]
+  tools: string[]
+  editions?: Edition[]
+  image?: string
+  links?: [string, string][]
+}
+export type FeaturedProject = Project & {
+  slug: 'rings' | 'two-connect' | 'head2toes' | 'ee-institution' | 'offerly'
+  editions: Edition[]
+}
+export const featured: FeaturedProject[] = [
+  {
+    slug: 'rings',
+    title: 'Rings',
+    subject: 'Fitness app and gym CRM',
+    field: 'Fitness',
+    role: 'Tech Lead',
+    category: 'Commercial',
+    summary:
+      'Rings connects gym discovery and class booking in Riyadh with NFC check-in, scheduling and financial reports for gym teams.',
+    tools: ['React Native', 'Expo', 'APIs', 'NFC', 'CI/CD'],
+    story: [
+      [
+        'From map to mat',
+        'Members can find a gym on the Riyadh map and choose a class. Before booking, they can see the time, remaining places and cost in credits. The membership screen shows their balance and renewal date.',
+      ],
+      [
+        'The gym calendar',
+        'Staff use the gym calendar to check capacity and assign space. The CRM also brings together membership renewals, staff permissions and branch reports that show when demand peaks.',
+      ],
+      [
+        'My role',
+        'At Brand in Mark, I lead the developers working on Rings and Head2Toes. For Rings, I manage interface design, backend development, server operations and App Store submissions.',
+      ],
+    ],
+    links: [['App Store', 'https://apps.apple.com/sa/app/rings/id6754217429']],
+    editions: [
+      {
+        folder: 'rings',
+        portrait: true,
+        contribution:
+          'I lead the team building Rings, from booking a class in React Native to checking in with NFC.',
+        name: 'Member app',
+        scenes: ['gyms', 'book', 'membership'],
+        description:
+          'Find gyms across Riyadh, choose a class and book a spot with membership credits.',
+        shots: [
+          ['gyms', 'Gym discovery'],
+          ['book', 'Class booking'],
+          ['membership', 'Membership credits'],
+          ['setup', 'Fitness profile'],
+        ],
+      },
+      {
+        folder: 'rings-crm',
+        contribution:
+          'I work on the gym side of Rings too, from class scheduling to branch reports and profit tracking.',
+        name: 'Gym CRM',
+        description: 'Gym teams schedule classes, track renewals and review profit and loss.',
+        scenes: ['mix', 'peaks', 'pnl'],
+        sample: true,
+        shots: [
+          ['sessions', 'Session calendar'],
+          ['mix', 'Revenue mix'],
+          ['pnl', 'Weekly profit and loss'],
+          ['classes', 'Classes & services'],
+          ['peaks', 'Peak hours'],
+          ['branches', 'Branch performance'],
+          ['trainers', 'Trainer activity'],
+          ['expiring', 'Expiring memberships'],
+          ['comparison', 'Period comparison'],
+          ['sources', 'Monthly profit and VAT'],
+          ['roles', 'Roles and permissions'],
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'two-connect',
+    title: 'Two Connect',
+    subject: 'Order integration dashboard',
+    field: 'Commerce',
+    role: 'Full-stack developer',
+    category: 'Commercial',
+    summary:
+      'Two Connect helps teams working in Arabic and English trace orders across Zid, Omniful and NetSuite and investigate failed syncs.',
+    tools: ['API integration', 'Arabic & English', 'RTL', 'CSV exports', 'GitHub'],
+    story: [
+      [
+        'Follow one order',
+        'Zid, Omniful and NetSuite each hold part of an order’s history. I built views that let operators filter orders, follow warehouse events and inspect an integration error before deciding whether to retry.',
+      ],
+      [
+        'Different decisions, different views',
+        'An operator needs to identify the missing SKU. A manager needs to see whether failures recur across stores. I built separate views for operators, managers and administrators, with Arabic as the default and English available throughout.',
+      ],
+      [
+        'Delivery',
+        'I worked with backend developers to define the API requirements, integrated authentication and store access, tested workflows and coordinated frontend releases and staging deployments with DevOps.',
+      ],
+    ],
+    editions: [
+      {
+        folder: 'two-connect',
+        scenes: ['reporting', 'diagnostics', 'orders'],
+        contribution:
+          'I built an Arabic-first dashboard that traces an order across Zid, Omniful and NetSuite.',
+        name: 'Web',
+        description:
+          'Operations teams can trace an order from Zid to NetSuite and see why a sync failed.',
+        sample: true,
+        shots: [
+          ['orders', 'Order journeys'],
+          ['stores', 'Connected stores'],
+          ['diagnostics', 'Order investigation'],
+          ['reporting', 'Management reports'],
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'head2toes',
+    title: 'Head2Toes',
+    subject: 'React Native beauty store',
+    field: 'Beauty',
+    role: 'Tech Lead',
+    category: 'Commercial',
+    summary:
+      'Head2Toes is a multilingual beauty app for iOS and Android with product discovery, a shopping bag and Telr checkout.',
+    tools: ['React Native', 'Expo', 'Telr', 'Apple sign-in', 'Google sign-in'],
+    story: [
+      [
+        'A familiar checkout',
+        'Shoppers browse makeup and skincare, review their bag and apply discounts before paying. I led delivery of the Expo app, including Telr payments, Apple and Google sign-in and multilingual support.',
+      ],
+      [
+        'Two store releases',
+        'I coordinated development and submission for the App Store and Google Play releases.',
+      ],
+    ],
+    editions: [
+      {
+        folder: 'head2toes',
+        portrait: true,
+        contribution:
+          'I led the mobile build, integrated Telr checkout and coordinated both app store releases.',
+        name: 'Mobile',
+        description:
+          'Browse skincare and makeup, compare products and apply a discount at checkout.',
+        shots: [
+          ['beauty', 'Discounts'],
+          ['storefront', 'Storefront'],
+          ['selection', 'Shopping bag'],
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'ee-institution',
+    title: 'EE-Institution',
+    subject: 'Student CRM',
+    field: 'Education',
+    role: 'Full-stack developer',
+    category: 'Commercial',
+    summary:
+      'EE-Institution connects class schedules, attendance and payments in a student CRM built with React and NestJS.',
+    tools: ['NestJS', 'React', 'CI/CD', 'Self-hosted runners'],
+    story: [
+      [
+        'One student, several teams',
+        'A student’s progress affects the timetable, attendance register and payment history. I build and maintain the React dashboards and NestJS backend that support those workflows.',
+      ],
+      [
+        'Roles and releases',
+        'Each team sees the information it needs for its part of the process. I also maintain the delivery pipeline on self-hosted runners.',
+      ],
+    ],
+    editions: [
+      {
+        folder: 'ee-institution',
+        scenes: ['week', 'queue', 'progress'],
+        contribution:
+          'I maintain the React dashboards, NestJS services and deployment pipeline for this student CRM.',
+        name: 'Desktop',
+        description:
+          'Staff can schedule classes, handle requests and track each student’s progress in one place.',
+        sample: true,
+        shots: [
+          ['queue', 'Staff requests'],
+          ['week', 'Class schedule'],
+          ['progress', 'Course progress'],
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'offerly',
+    title: 'Offerly',
+    subject: 'Card offers near you',
+    field: 'Rewards',
+    role: 'React Native developer',
+    category: 'Commercial',
+    summary:
+      'Offerly matches nearby discounts to a shopper’s bank cards and shows participating locations on a React Native map.',
+    tools: ['React Native', 'iOS', 'Android'],
+    story: [
+      [
+        'Start with the card',
+        'Shoppers choose a bank card to see eligible offers and participating locations nearby.',
+      ],
+      [
+        'From design to review',
+        'I designed and shipped Offerly while working as a React Native developer at Brand in Mark. It passed store review on the first submission.',
+      ],
+    ],
+    editions: [
+      {
+        folder: 'offerly',
+        portrait: true,
+        contribution:
+          'I designed and shipped a React Native map that matches nearby offers to the cards in your wallet.',
+        name: 'Mobile',
+        description: 'A map shows nearby discounts for the bank cards you already carry.',
+        shots: [
+          ['deals', 'Bank deals'],
+          ['nearby', 'Offer map'],
+          ['cards', 'Add cards'],
+        ],
+      },
+    ],
+  },
 ]
-
-export const EXPERTISE_ITEMS = [
+export type IllustratedProject = Project & {
+  slug: 'acelounge' | 'divvy' | 'gatecar' | 'wave' | 'fuse'
+  image: string
+}
+export const research: IllustratedProject[] = [
   {
-    id: 'S1',
-    slug: 'ai-machine-learning',
-    title: 'AI & Machine Learning',
-    description:
-      'Develop predictive models and AI-powered features using PyTorch, TensorFlow, and NLP techniques. Specialized in deepfake detection and fraud prevention systems.',
-    longDescription: 'Transforming complex data into intelligent solutions that drive business value. From natural language processing to computer vision, I architect AI systems that solve real-world problems at scale.',
-    capabilities: [
-      { title: 'Deep Learning', desc: 'Neural networks, CNNs, RNNs, Transformers for complex pattern recognition' },
-      { title: 'NLP & Text Analysis', desc: 'Sentiment analysis, text classification, multilingual processing with XLM-RoBERTa' },
-      { title: 'Audio Processing', desc: 'Deepfake detection, speech recognition using Wav2Vec2 and custom models' },
-      { title: 'Fraud Detection', desc: 'XGBoost-based anomaly detection trained on millions of transactions' },
-      { title: 'Computer Vision', desc: 'Image classification, object detection, and visual analysis pipelines' },
-      { title: 'MLOps', desc: 'Model deployment, monitoring, and continuous improvement workflows' },
-    ],
-    tools: ['PyTorch', 'TensorFlow', 'Scikit-learn', 'XGBoost', 'Hugging Face', 'ONNX', 'FastAPI', 'Docker'],
-    metrics: [
-      { value: '2.7M+', label: 'Transactions Analyzed' },
-      { value: '95%', label: 'Model Accuracy' },
-      { value: '40%', label: 'Fraud Reduction' },
-    ],
-  },
-  {
-    id: 'S2',
-    slug: 'cross-platform',
-    title: 'Cross-Platform Development',
-    description:
-      'Build production-ready mobile apps with React Native and Next.js. Delivered multiple successful apps on App Store & Google Play with focus on performance and UX.',
-    longDescription: 'Creating seamless experiences across iOS, Android, and web from a single codebase. I focus on performance, native feel, and delightful user experiences that drive engagement.',
-    capabilities: [
-      { title: 'React Native', desc: 'Production apps with native modules, animations, and 60fps performance' },
-      { title: 'Expo Ecosystem', desc: 'Rapid development with EAS builds, OTA updates, and managed workflows' },
-      { title: 'Next.js & Web', desc: 'Server-side rendering, static generation, and hybrid web applications' },
-      { title: 'State Management', desc: 'Zustand, Redux Toolkit, and React Query for complex state logic' },
-      { title: 'Native Integrations', desc: 'Push notifications, NFC, biometrics, camera, and device APIs' },
-      { title: 'App Store Optimization', desc: 'Publishing, updates, and maintaining 4.5+ star ratings' },
-    ],
-    tools: ['React Native', 'Expo', 'Next.js', 'TypeScript', 'NativeWind', 'Zustand', 'Firebase', 'Reanimated'],
-    metrics: [
-      { value: '6+', label: 'Apps Published' },
-      { value: '25%', label: 'Retention Boost' },
-      { value: '4.5+', label: 'Store Rating' },
-    ],
-  },
-  {
-    id: 'S3',
-    slug: 'full-stack',
-    title: 'Full-Stack Architecture',
-    description:
-      'Design scalable systems with Node.js, FastAPI, PostgreSQL, and Docker. Implement secure APIs with RSA/AES encryption and JWT authentication.',
-    longDescription: 'Engineering robust backend systems that scale. From database design to API architecture, I build secure, maintainable infrastructure that powers modern applications.',
-    capabilities: [
-      { title: 'API Design', desc: 'RESTful and GraphQL APIs with comprehensive documentation and versioning' },
-      { title: 'Database Architecture', desc: 'PostgreSQL, MongoDB schema design with optimized queries and indexing' },
-      { title: 'Authentication & Security', desc: 'JWT, OAuth, RSA/AES-256 encryption for enterprise-grade security' },
-      { title: 'Real-time Systems', desc: 'WebSockets, Server-Sent Events for live data synchronization' },
-      { title: 'Containerization', desc: 'Docker, Docker Compose for consistent development and deployment' },
-      { title: 'Performance Optimization', desc: 'Caching strategies, query optimization, reducing latency by 35%' },
-    ],
-    tools: ['Node.js', 'FastAPI', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'Prisma', 'JWT'],
-    metrics: [
-      { value: '35%', label: 'Latency Reduction' },
-      { value: '99.9%', label: 'API Uptime' },
-      { value: '10K+', label: 'Concurrent Users' },
-    ],
-  },
-]
-
-export const PROJECTS = [
-  {
-    id: '01',
-    slug: 'bima',
-    title: 'Bima',
-    subtitle: 'Brand in Mark Agency',
-    description: 'Led end-to-end delivery of cross-platform insurance mobile app for iOS and Android. Built scalable architecture integrating React Native with Laravel APIs via Inertia.js. Developed web frontend with Vite and implemented secure backend services.',
-    longDescription: 'A comprehensive insurance platform that revolutionizes how users manage their policies. From policy browsing to claims submission, every interaction was designed for simplicity and trust.',
-    color: '#0a0a0a',
-    image: '/assets/bima-logo.png',
-    tags: ['React Native', 'Laravel', 'Vite', 'Inertia.js', 'iOS', 'Android'],
-    role: 'Lead Developer',
-    duration: '6 months',
-    highlights: [
-      'Architected cross-platform mobile app serving iOS and Android from single codebase',
-      'Integrated React Native with Laravel backend using Inertia.js for seamless data flow',
-      'Developed responsive web frontend with Vite for lightning-fast performance',
-      'Implemented secure authentication and policy management features',
-    ],
-    metrics: [
-      { value: '2', label: 'Platforms' },
-      { value: '50+', label: 'API Endpoints' },
-      { value: '< 2s', label: 'Load Time' },
-    ],
-  },
-  {
-    id: '02',
     slug: 'wave',
     title: 'Wave',
-    subtitle: 'Senior Project',
-    description: 'Dual-module AI platform detecting misleading news and synthetic audio deepfakes. Engineered Wav2Vec2-based audio deepfake detection and fine-tuned XLM-RoBERTa for multilingual news analysis. Flutter app with bilingual interface, offline caching, and push notifications.',
-    longDescription: 'An AI-powered truth verification platform that combats misinformation. Combining state-of-the-art NLP and audio analysis to detect fake news and deepfake audio in real-time.',
-    color: '#0a0a0a',
-    image: '/assets/wave.png',
-    tags: ['PyTorch', 'Wav2Vec2', 'XLM-RoBERTa', 'Flutter', 'FastAPI', 'NLP', 'Docker', 'PostgreSQL'],
-    role: 'AI Engineer & Lead Developer',
-    duration: '8 months',
-    highlights: [
-      'Engineered Wav2Vec2-based audio deepfake detection with 95%+ accuracy',
-      'Fine-tuned XLM-RoBERTa for multilingual fake news detection (Arabic & English)',
-      'Built Flutter app with bilingual interface and offline-first architecture',
-      'Deployed scalable FastAPI backend with Docker containerization',
+    subject: 'Synthetic speech and news detection',
+    field: 'Language & audio',
+    category: 'Research',
+    role: 'Product owner · Feb – Jun 2025',
+    image: '/assets/wave/cover.webp',
+    links: [
+      ['Flutter app', 'https://github.com/WaveNewsAnalysis/MobileApplication'],
+      ['Backend', 'https://github.com/WaveNewsAnalysis/Backend'],
     ],
-    metrics: [
-      { value: '95%', label: 'Detection Accuracy' },
-      { value: '2', label: 'Languages' },
-      { value: '< 3s', label: 'Analysis Time' },
-    ],
-  },
-  {
-    id: '03',
-    slug: 'zones',
-    title: 'Zones',
-    subtitle: 'Side Project',
-    description: 'World clock and timezone collaboration app with group expense sharing. Reduced settlement time by 40% for groups up to 20 users. Persistent offline state with Zustand/AsyncStorage. Enhanced 25% user retention through UI/UX design and push notifications.',
-    longDescription: 'A productivity app for distributed teams. Zones makes scheduling across timezones effortless while also handling group expenses for traveling teams.',
-    color: '#f5f5f5',
-    image: '/assets/zones.png',
-    tags: ['React Native', 'TypeScript', 'Expo Router', 'NativeWind', 'Zustand', 'Firebase', 'JWT', 'Luxon'],
-    role: 'Solo Developer',
-    duration: '3 months',
-    highlights: [
-      'Built intuitive timezone visualization for global team coordination',
-      'Implemented group expense splitting reducing settlement time by 40%',
-      'Designed offline-first architecture with Zustand and AsyncStorage',
-      'Achieved 25% user retention improvement through UX optimization',
-    ],
-    metrics: [
-      { value: '40%', label: 'Faster Settlements' },
-      { value: '25%', label: 'Retention Boost' },
-      { value: '20', label: 'Max Group Size' },
+    summary:
+      'Wave uses Wav2Vec2 and XLM-RoBERTa to detect synthetic speech and classify misleading news in a bilingual Flutter app.',
+    tools: ['PyTorch', 'Wav2Vec2', 'XLM-RoBERTa', 'Whisper', 'Flutter', 'FastAPI', 'PostgreSQL'],
+    story: [
+      [
+        'Text and speech',
+        'For my final-year project, I fine-tuned XLM-RoBERTa on Arabic and English news and built a synthetic speech detector using Wav2Vec2 and multilingual datasets.',
+      ],
+      [
+        'Two different questions',
+        'A real recording can contain a false claim. Wave checks the voice separately, then uses Whisper to transcribe speech. The text pipeline compares the claim with earlier reports to assess credibility.',
+      ],
+      [
+        'A bilingual client',
+        'I owned the scope and delivery of the product. A Flutter app brought both models together with offline caching and push notifications, backed by FastAPI, Node.js and PostgreSQL.',
+      ],
     ],
   },
   {
-    id: '04',
     slug: 'fuse',
     title: 'FUSE',
-    subtitle: 'Junior Project',
-    description: 'Financial ecosystem with mobile wallets, P2P transfers, and AI-driven spending analytics. Trained XGBoost fraud detection model on 2.7M transactions. Implemented RSA/AES-256-GCM encryption securing all APIs. NFC/QR payments with AI financial advisory features.',
-    longDescription: 'A next-generation fintech platform that makes money management intelligent. From payments to fraud detection, FUSE leverages AI to protect and advise users.',
-    color: 'transparent',
-    image: '/assets/Fuse.webp',
-    tags: ['React Native', 'Python', 'XGBoost', 'Node.js', 'Next.js', 'PostgreSQL', 'RSA/AES-256', 'NFC', 'TypeScript'],
-    role: 'Full-Stack & ML Engineer',
-    duration: '10 months',
-    highlights: [
-      'Trained XGBoost fraud detection on 2.7M+ transactions with high precision',
-      'Implemented military-grade RSA/AES-256-GCM encryption for all APIs',
-      'Built NFC and QR payment systems for contactless transactions',
-      'Developed AI financial advisor providing personalized spending insights',
-    ],
-    metrics: [
-      { value: '2.7M+', label: 'Transactions' },
-      { value: '256-bit', label: 'Encryption' },
-      { value: '40%', label: 'Fraud Reduction' },
-    ],
-  },
-  {
-    id: '05',
-    slug: 'acelounge',
-    title: 'AceLounge',
-    subtitle: 'Freelance Project',
-    description: 'Hospitality order management app that improved table turnover by 15% and reduced customer wait times by 22%. Built with React Native and real-time data synchronization. Optimized API integrations reducing latency by 35% through caching strategies.',
-    longDescription: 'A hospitality management solution that streamlines restaurant operations. Real-time order tracking and smart queue management for better customer experiences.',
-    color: 'transparent',
-    image: '/assets/AceLounge.webp',
-    tags: ['React Native', 'Node.js', 'Real-time Sync', 'API Optimization', 'Caching'],
-    role: 'Mobile Developer',
-    duration: '4 months',
-    highlights: [
-      'Improved table turnover by 15% through optimized order flow',
-      'Reduced customer wait times by 22% with real-time sync',
-      'Optimized API integrations achieving 35% latency reduction',
-      'Implemented intelligent caching for offline resilience',
-    ],
-    metrics: [
-      { value: '15%', label: 'Faster Turnover' },
-      { value: '22%', label: 'Less Wait Time' },
-      { value: '35%', label: 'Latency Cut' },
-    ],
-  },
-  {
-    id: '06',
-    slug: 'divvy',
-    title: 'Divvy',
-    subtitle: 'Side Project',
-    description: 'Bill splitting and expense sharing app for groups. Simplifies splitting costs among friends with real-time sync and smart payment tracking.',
-    longDescription: 'The simplest way to split bills with friends. No more awkward calculations or forgotten debts—Divvy handles it all with smart tracking and instant sync.',
-    color: 'transparent',
-    image: '/assets/Divvy.webp',
-    tags: ['React Native', 'Firebase', 'Expo'],
-    role: 'Solo Developer',
-    duration: '2 months',
-    highlights: [
-      'Built intuitive bill splitting with smart amount suggestions',
-      'Real-time sync across all group members devices',
-      'Simplified debt tracking with automatic balance calculations',
-      'Clean, minimal UI focused on speed and clarity',
-    ],
-    metrics: [
-      { value: '100%', label: 'Real-time Sync' },
-      { value: '< 1s', label: 'Split Calculation' },
-      { value: 'Unlimited', label: 'Group Members' },
+    subject: 'Mobile wallet and fraud detection',
+    field: 'Fraud detection',
+    category: 'Research',
+    role: 'Product owner · Jan – Jul 2024',
+    image: '/assets/fuse/cover.webp',
+    links: [['Source code', 'https://github.com/CodeWithStavio/Fuse']],
+    summary:
+      'FUSE combines NFC and QR payments, peer transfers and an XGBoost fraud detection model in a React Native wallet.',
+    tools: ['XGBoost', 'Python', 'React Native', 'Node.js', 'PostgreSQL', 'Next.js'],
+    story: [
+      [
+        '2.7 million transactions',
+        'I developed an XGBoost fraud detection model using a dataset of 2.7 million transactions.',
+      ],
+      [
+        'The cost of a flag',
+        'In the project evaluation, XGBoost detected 64% of fraudulent transactions. Of the transactions it flagged, 62% were fraudulent. Both results matter when deciding which payments to hold for review.',
+      ],
+      [
+        'Paying and tracking',
+        'I led the product direction and delivery of a React Native wallet with NFC and QR payments, peer transfers and personalized spending guidance.',
+      ],
     ],
   },
 ]
+const archive: IllustratedProject[] = [
+  {
+    slug: 'gatecar',
+    image: '/assets/gatecar/cover.webp',
+    title: 'GateCar',
+    subject: 'Fleet reservation ERP',
+    field: 'Fleet operations',
+    role: 'ERP developer',
+    category: 'Commercial',
+    summary:
+      'GateCar connects car reservations, vehicle status and in-car IoT tracking for rental teams using ERPNext and Frappe.',
+    tools: ['ERPNext', 'Frappe', 'IoT'],
+    story: [
+      [
+        'Fleet status',
+        'I built the ERP workflows that tie reservations to vehicle status. I also collaborated on the in-car IoT integration for remote vehicle tracking and control.',
+      ],
+    ],
+  },
+  {
+    slug: 'acelounge',
+    title: 'AceLounge',
+    subject: 'Live order management',
+    field: 'Hospitality',
+    role: 'Freelance mobile developer',
+    category: 'Commercial',
+    image: '/assets/acelounge/cover.webp',
+    links: [['Source code', 'https://github.com/CodeWithStavio/AceLounge']],
+    summary:
+      'AceLounge uses React Native and WebSockets to keep hospitality staff up to date as orders change during service.',
+    tools: ['React Native', 'WebSockets'],
+    story: [
+      [
+        'From the floor to the kitchen',
+        'Staff attach each order to a table and adjust quantities before the kitchen processes it. Once the guest pays, the team can pull up the receipt for that table.',
+      ],
+      [
+        'Orders in real time',
+        'I built the mobile order-management app with WebSocket updates so staff could follow an order without repeatedly refreshing the queue. The project improved table turnover by 15% and reduced wait times by 22%.',
+      ],
+    ],
+  },
+  {
+    slug: 'divvy',
+    title: 'Divvy',
+    subject: 'Shared expenses app',
+    field: 'Shared expenses',
+    role: 'Solo developer',
+    category: 'Independent',
+    image: '/assets/divvy/cover.webp',
+    links: [['Source code', 'https://github.com/CodeWithStavio/Divvy']],
+    summary:
+      'Divvy uses React Native and Firebase to help friends split bills and see shared expenses, repayments and balances in real time.',
+    tools: ['React Native', 'Firebase', 'Expo'],
+    story: [
+      [
+        'Who owes what',
+        'I built a shared view of expenses and repayments. Several people can pay toward one bill. Divvy checks that their contributions cover the total, splits it equally and updates each balance as friends settle up.',
+      ],
+    ],
+  },
+]
+export const illustrated = [...archive, ...research]
+export const projects: (FeaturedProject | IllustratedProject)[] = [...featured, ...illustrated]
 
-export const SKILLS = {
-  languages: ['Python', 'JavaScript', 'TypeScript', 'Java', 'C++'],
-  frameworks: ['React', 'React Native', 'Next.js', 'Tailwind CSS', 'Redux Toolkit', 'Zustand', 'Node.js', 'Express', 'FastAPI', 'Flask', 'Laravel', 'Prisma'],
-  databases: ['PostgreSQL', 'MongoDB', 'Firebase', 'Redis', 'SQL'],
-  devops: ['Git', 'Docker', 'REST APIs', 'JWT', 'CI/CD', 'Expo', 'App Store', 'Google Play'],
-  aiml: ['PyTorch', 'TensorFlow', 'Scikit-learn', 'XGBoost', 'LSTM', 'RNN', 'NLP', 'Feature Engineering'],
-  security: ['RSA/AES-256 Encryption', 'Secure API Design', 'JWT Authentication'],
+// Illustrated projects have one film based on the demo, without a screenshot gallery.
+export function filmEditions(project: Project) {
+  return project.editions ?? [
+    { folder: project.slug, name: project.subject, contribution: project.summary, sample: true },
+  ]
 }
 
-export const ROTATING_WORDS = ['Growth', 'Talent', 'Success', 'Involvement', 'Growth']
-
-export const COPY = {
-  hero: {
-    prefix: 'Elevate your',
-    bio: `I'm <strong>Mustafa Alhassny</strong>, an AI specialist and full-stack developer with expertise in machine learning, React Native, and modern web technologies. With <span class="hero__accent">${SITE_CONFIG.yearsExperience} years</span> of experience, I build AI-powered platforms and cross-platform applications that drive business growth.`,
+export const experience = [
+  [
+    'Sep 2026 – Present',
+    'Two Connect',
+    'Full-stack developer',
+    'I built Arabic-first views that let operators trace orders across Zid, Omniful and NetSuite, inspect warehouse events and investigate failed syncs before retrying.',
+  ],
+  [
+    'Jun 2026 – Present',
+    'EE-Institution',
+    'Full-stack developer',
+    'I build and maintain the React dashboards and NestJS services for class schedules, attendance and payments. I also maintain the deployment pipeline on self-hosted runners.',
+  ],
+  [
+    'Jan 2026 – Present',
+    'Brand in Mark Agency',
+    'Tech Lead',
+    'I lead five developers across Rings and Head2Toes. I set engineering standards, introduced Jest and Playwright checks, and oversee infrastructure and store submissions.',
+  ],
+  [
+    'Jun – Dec 2025',
+    'Brand in Mark Agency',
+    'React Native developer',
+    'I designed and shipped Offerly and two other client apps. I also integrated Laravel APIs with React Native.',
+  ],
+  [
+    'Feb 2023 – Jun 2025',
+    'Freelance',
+    'Mobile & web developer',
+    'I built mobile and web applications for clients, including live hospitality order management with AceLounge.',
+  ],
+]
+export const expertise = [
+  {
+    slug: 'full-stack',
+    name: 'Full-stack engineering',
+    text: 'I build interfaces, integrate APIs and maintain deployment pipelines. My work includes role-based dashboards, order diagnostics and continuous delivery on self-hosted runners.',
+    work: ['ee-institution', 'two-connect', 'gatecar'],
   },
-  cta: {
-    title: 'Ready to Bring Your Vision to Life?',
-    buttonText: 'Contact',
+  {
+    slug: 'cross-platform',
+    name: 'Mobile development',
+    text: 'I build and release React Native apps for iOS and Android. My native integrations include NFC check-in, Apple and Google sign-in, and Telr payments.',
+    work: ['rings', 'head2toes', 'offerly'],
   },
-  contact: {
-    getInTouch: "Have a new project or want to collaborate on AI solutions, mobile apps, or full-stack development? I'd love to hear from you!",
-    heroTitle: ["Let's Work", 'Together'],
-    heroSubtitle: "As your AI & Full-Stack Developer, I'm Here to Bring Your Vision to Life",
+  {
+    slug: 'ai-machine-learning',
+    name: 'Applied AI',
+    text: 'I fine-tune multilingual text models, build classifiers for synthetic speech and transaction fraud, and integrate model outputs into mobile workflows.',
+    work: ['wave', 'fuse'],
   },
-}
+]

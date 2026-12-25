@@ -1,12 +1,12 @@
 {
-  "name": "Mustafa Alhassny - AI & Full-Stack Developer",
+  "name": "Mustafa Alhassny — Tech Lead & Full-Stack Engineer",
   "short_name": "Stavio",
-  "description": "AI specialist and full-stack developer building intelligent platforms and cross-platform applications",
+  "description": "Mobile and web products, engineering leadership and applied AI projects by Mustafa Alhassny.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#0a0a0a",
+  "background_color": "#0e0f10",
+  "theme_color": "#0e0f10",
   "orientation": "portrait-primary",
   "lang": "en-US",
   "icons": [
