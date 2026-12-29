@@ -24,7 +24,7 @@ export default function VisitPrivacy({ routes, telegram, mail, analytics }: Visi
   const route = routes.includes(path) ? path : ''
   const key = 'stavio.visit-choice.v1'
   const reports = mail || telegram
-  const choice = 'allow' + (mail ? '-mail' : '') + (telegram ? '-telegram' : '') +
+  const choice = 'allow' + (mail ? '-mail' : '') + (telegram ? '-telegram-location' : '') +
     (analytics ? '-ga4' : '')
   const [allowed, setAllowed] = useState(false)
   const [open, setOpen] = useState(false)
@@ -73,13 +73,13 @@ export default function VisitPrivacy({ routes, telegram, mail, analytics }: Visi
 
   useEffect(() => {
     if (!allowed || !reports) return
-    const session = startVisit()
+    const session = startVisit(telegram)
     tracker.current = session
     return () => {
       session.stop()
       tracker.current = undefined
     }
-  }, [allowed, reports])
+  }, [allowed, reports, telegram])
 
   useEffect(() => {
     tracker.current?.navigate(route)
@@ -116,7 +116,8 @@ export default function VisitPrivacy({ routes, telegram, mail, analytics }: Visi
                 {allowed ? 'Visit sharing is on.' : 'Share your visit?'}
                 {reports && <> A 30-minute cookie groups your pages and sections. I receive your IP,
                   browser, OS and scrolling by {mail && 'email'}{mail && telegram && ' and '}
-                  {telegram && 'private Telegram chat'}.{telegram && ' CV requests also send an alert.'}</>}
+                  {telegram && 'private Telegram chat'}.</>}
+                {telegram && ' Telegram alerts for visits, CV requests and messages include your approximate city and country from your IP.'}
                 {analytics && ' Google Analytics uses cookies to measure visits, site performance, CV requests and successful enquiries. Form contents stay out of Analytics.'}
               </p>
               <div>

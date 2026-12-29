@@ -5,6 +5,7 @@ import { FiMail, FiUser, FiEdit3, FiCopy } from 'react-icons/fi'
 import SentMark from './SentMark'
 import SocialLinks from './SocialLinks'
 import { trackContactSubmit } from './Analytics'
+import { sharingLocation } from '@/lib/visit-client'
 import { profile } from '@/constants'
 import { Arrow, WhatsAppLink } from './Shared'
 
@@ -115,7 +116,10 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, message, website: data.get('website') }),
+        body: JSON.stringify({
+          name, email, message, website: data.get('website'),
+          locationConsent: (telegram && sharingLocation()) || undefined,
+        }),
         signal: AbortSignal.timeout(32000),
       })
       if (response.ok && (await response.json()).sent === true) {
@@ -257,6 +261,7 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
           {canSend && telegram && (
             <p className="delivery-note">
               I receive your name, email and message by email and in my private Telegram chat.
+              {' '}Telegram includes your approximate location only if you allow visit sharing.
             </p>
           )}
         </div>

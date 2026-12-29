@@ -2,6 +2,8 @@ import type { NextRequest } from 'next/server'
 import { profile } from '@/constants'
 import { contactMailbox, sendPortfolioMail } from '@/lib/contact-mail'
 import { notify, telegramBot } from '@/lib/telegram'
+import { alertLocation } from '@/lib/telegram-location'
+import { visitDelivery } from '@/lib/visit-config'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
@@ -28,7 +30,7 @@ function retryAfter(ip: string) {
 
 function parseContact(input: unknown) {
   if (!input || typeof input !== 'object') return
-  const { name, email, message, website } = input as Record<string, unknown>
+  const { name, email, message, website, locationConsent } = input as Record<string, unknown>
   if (
     website ||
     typeof name !== 'string' ||
@@ -39,7 +41,7 @@ function parseContact(input: unknown) {
   if (!name.trim() || name.length > 100 || /[\r\n]/.test(name)) return
   if (email.length > 254 || !/^[a-z0-9._%+'-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email)) return
   if (!message.trim() || message.length > 1200 || message.includes('\0')) return
-  return { name: name.trim(), email, message: message.trim() }
+  return { name: name.trim(), email, message: message.trim(), locationConsent }
 }
 
 const limit = 12 * 1024
@@ -99,13 +101,14 @@ export async function POST(req: NextRequest) {
   // Telegram is secondary. Never ask the visitor to resend an accepted email.
   const bot = telegramBot()
   if (bot) {
+    const location = visitDelivery()?.bot ? alertLocation(req.headers, details.locationConsent) : undefined
     await notify(bot, [
       'New portfolio email → ' + profile.email,
       'From ' + name + ' <' + email + '>',
       new Date().toISOString(),
       '',
       message,
-    ].join('\n'))
+    ].join('\n'), { location })
   }
   return Response.json({ sent: true })
 }

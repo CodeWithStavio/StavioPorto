@@ -1,6 +1,41 @@
 import { expect, test } from '@playwright/test'
 import type { VisitPage } from '../src/lib/visit'
 
+test('location needs fresh permission which can be revoked before submitting an enquiry', async ({ page }) => {
+  const visits: { locationConsent?: boolean }[] = []
+  const submissions: { locationConsent?: boolean }[] = []
+  await page.addInitScript(() => localStorage.setItem('stavio.visit-choice.v1', 'allow-mail-telegram-ga4'))
+  await page.route('https://www.googletagmanager.com/**', (route) => route.abort())
+  await page.route('**/api/visits', (route) => {
+    if (route.request().method() === 'DELETE') return route.fulfill({ status: 204 })
+    visits.push(route.request().postDataJSON())
+    return route.fulfill({ json: { receipt: 'mock' } })
+  })
+  await page.route('**/api/contact', (route) => {
+    submissions.push(route.request().postDataJSON())
+    return route.fulfill({ status: 502 })
+  })
+  await page.goto('/contact')
+  test.skip(!await page.locator('.delivery-note').count() || !await page.locator('.visit-settings').count(),
+    'Requires Telegram, SMTP and visit sharing')
+  await expect(page.locator('.visit-choice')).toContainText('approximate city and country')
+  expect(visits).toHaveLength(0)
+  await page.getByRole('button', { name: 'Allow', exact: true }).click()
+  await expect.poll(() => visits[0]?.locationConsent).toBe(true)
+  const form = page.getByRole('form', { name: 'Contact form' })
+  await form.getByLabel('Your name').fill('Nora')
+  await form.getByLabel('Email address').fill('nora@example.org')
+  await form.getByLabel('Message', { exact: true }).fill('Test')
+  const send = form.getByRole('button', { name: 'Send message', exact: true })
+  await send.click()
+  await expect.poll(() => submissions[0]?.locationConsent).toBe(true)
+  await page.getByRole('button', { name: 'Visit privacy' }).click()
+  await page.getByRole('button', { name: 'Stop sharing' }).click()
+  await send.click()
+  await expect.poll(() => submissions.length).toBe(2)
+  expect(submissions[1]).not.toHaveProperty('locationConsent')
+})
+
 test('visit endpoint rejects untrusted input without sending alerts', async ({ request, baseURL }) => {
   const path = '/api/visits'
   const headers = { Origin: new URL(baseURL!).origin }

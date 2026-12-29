@@ -1,6 +1,13 @@
 import { sections, visitLifetime, type VisitPage } from './visit'
 
 const idleLimit = 30 * 60_000
+let locationAllowed = false
+
+// The contact form can share the active opt-in without widening the visit cookie's scope.
+export function sharingLocation() {
+  return locationAllowed
+}
+
 type PageState = VisitPage & {
   reload: boolean
   started: number
@@ -28,7 +35,10 @@ function sendReport(
   return fetch('/api/visits', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ consent: true, pages: [{ path, sections, scroll }], ...action }),
+    body: JSON.stringify({
+      consent: true, locationConsent: sharingLocation() || undefined,
+      pages: [{ path, sections, scroll }], ...action,
+    }),
     referrerPolicy: 'origin',
     keepalive: true,
   })
@@ -36,7 +46,8 @@ function sendReport(
 
 // A fresh page opens a fresh Telegram notification. Edits belong only to that
 // page. The server groups the notifications with a short-lived first-party cookie.
-export function startVisit() {
+export function startVisit(shareLocation: boolean) {
+  locationAllowed = shareLocation
   let state: PageState | undefined
   let stopped = false
   let timer = 0
@@ -182,6 +193,7 @@ export function startVisit() {
     },
     stop() {
       stopped = true
+      locationAllowed = false
       clearTimeout(timer)
       cancelAnimationFrame(frame)
       disconnect()

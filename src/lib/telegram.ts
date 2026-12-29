@@ -1,4 +1,5 @@
 import 'server-only'
+import { telegramText } from './telegram-location'
 
 export function telegramBot() {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim()
@@ -11,8 +12,10 @@ export function telegramBot() {
 
 export type Bot = NonNullable<ReturnType<typeof telegramBot>>
 
-// Plain text only. Keep the token (part of the Bot API URL) out of all error logs.
-export async function notify(bot: Bot, text: string, messageId?: number) {
+// Never parse user content as markup or log the bot URL (it contains the token).
+export async function notify(
+  bot: Bot, text: string, { messageId, location }: { messageId?: number; location?: string } = {},
+) {
   const method = messageId ? 'editMessageText' : 'sendMessage'
   try {
     const response = await fetch('https://api.telegram.org/bot' + bot.token + '/' + method, {
@@ -23,7 +26,7 @@ export async function notify(bot: Bot, text: string, messageId?: number) {
       body: JSON.stringify({
         chat_id: bot.chat,
         message_id: messageId,
-        text,
+        ...telegramText(text, location),
         link_preview_options: { is_disabled: true },
         ...(messageId ? {} : { protect_content: true }),
       }),

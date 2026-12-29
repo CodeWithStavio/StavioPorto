@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { sendPortfolioMail } from '@/lib/contact-mail'
 import { notify } from '@/lib/telegram'
+import { alertLocation } from '@/lib/telegram-location'
 import { visitDelivery } from '@/lib/visit-config'
 import { forgetCookie, visitCookie } from '@/lib/visit-cookie'
 import { clientAddress, parsePages, readReceipt, receipt, report } from '@/lib/visit-report'
@@ -45,6 +46,7 @@ export default async function visits(req: NextApiRequest, res: NextApiResponse) 
   const delivery = visitDelivery()
   if (!delivery) return res.status(503).end()
   const { mailbox, bot } = delivery
+  const location = bot ? alertLocation(req.headers, req.body.locationConsent) : undefined
   const session = visitCookie(req, res, bot?.token ?? mailbox!.auth.pass)
   const ip = clientAddress(req)
   const ua = req.headers['user-agent'] ?? ''
@@ -58,7 +60,7 @@ export default async function visits(req: NextApiRequest, res: NextApiResponse) 
     // Never replace that cookie, create a second visit email or return an edit receipt.
     const label = 'CV download requested' + (session.returning ? ' · ' + session.id : '')
     const { text } = report(pages, ip, ua, Date.now(), label)
-    const sent = await notify(bot, text)
+    const sent = await notify(bot, text, { location })
     return res.status(sent ? 204 : 502).end()
   }
 
@@ -67,7 +69,7 @@ export default async function visits(req: NextApiRequest, res: NextApiResponse) 
     if (!bot || !visit) return res.status(403).end()
     if (limited('edit:' + visit.id, 100)) return res.status(429).end()
     const { text } = report(pages, ip, ua, visit.started, visit.label)
-    const updated = await notify(bot, text, visit.id)
+    const updated = await notify(bot, text, { location, messageId: visit.id })
     if (session.returning && visit.label.endsWith(session.id)) session.renew()
     return res.status(updated ? 204 : 502).end()
   }
@@ -87,7 +89,7 @@ export default async function visits(req: NextApiRequest, res: NextApiResponse) 
       console.warn('Visit email unavailable')
       return false
     }),
-    bot && notify(bot, text),
+    bot && notify(bot, text, { location }),
   ])
   if (!sent && !message && !(session.returning && !bot)) return res.status(502).end()
   session.renew()
