@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 import { useSyncExternalStore } from 'react'
 import { Arrow } from './Shared'
@@ -24,14 +25,35 @@ export function switchRingsEdition(gym: boolean) {
   )
   window.dispatchEvent(new Event('rings-edition'))
 }
-export function CaseLinks({ rings }: { rings: boolean }) {
+export function PageAnchor({
+  target,
+  className,
+  label,
+  children,
+}: {
+  target: 'top' | 'main'
+  className: string
+  label?: string
+  children: React.ReactNode
+}) {
+  const gym = useGymEdition()
+  const path = usePathname()
+  const href = path === '/work/rings' && gym ? '#gym-crm-overview' : '#' + target
+  return (
+    <a className={className} href={href} aria-label={label}>
+      {children}
+    </a>
+  )
+}
+export function CaseLinks({ rings, screens }: { rings: boolean; screens: boolean }) {
   const gym = useGymEdition()
   const prefix = rings && gym ? '#gym-crm-' : '#'
   return (
     <div>
+      {screens && <Link href={prefix + 'screens'}>Screens</Link>}
       <Link href={prefix + 'notes'}>My role</Link>
       <Link href={prefix + 'interface'}>
-        Try demo <Arrow dir="down" />
+        {rings && gym ? 'Explore report' : 'Try demo'} <Arrow dir="down" />
       </Link>
     </div>
   )

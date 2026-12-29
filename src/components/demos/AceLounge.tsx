@@ -71,7 +71,7 @@ export default function AceLounge() {
         <div className="order-slip" key={id}>
           <div className="sim-line">
             <h3>Table {id}</h3>
-            <strong aria-live="polite">{states[stage]}</strong>
+            <strong aria-live="polite">{items.some(Boolean) ? states[stage] : 'Vacant'}</strong>
           </div>
           <div className="service-progress" aria-hidden="true">
             {states.map((s, i) => (
@@ -115,7 +115,11 @@ export default function AceLounge() {
             <b>{stage === 3 ? 'Receipt total' : 'Total'}</b>
             <b>{euro(total)}</b>
           </div>
-          {stage === 3 && <div className="paid-stamp">Paid in full</div>}
+          {stage === 3 && (
+            <div className="receipt-status" role="status">
+              Paid in full
+            </div>
+          )}
         </div>
         <button
           className="sim-action"

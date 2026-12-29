@@ -1,36 +1,15 @@
 'use client'
 import Image from 'next/image'
+import { galleryOrder, screenBase } from '@/lib/screen-assets'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FeatureHeading } from './FeatureHeading'
-import FilmPreview from './FilmPreview'
+import MacBook from './MacBook'
 import { switchRingsEdition, useGymEdition } from './RingsEdition'
 import { ScreenCarousel } from './spatial/ProjectBrowser'
 import type { FeaturedProject, Edition } from '@/constants'
 import { Arrow } from './Shared'
 
-// Dashboard cuts wipe back to the opening shot. The mobile products hold
-// their last screen all the way to the loop boundary.
-function screenAt(time: number, edition: Edition) {
-  const scenes = edition.scenes ?? edition.shots.map(([key]) => key)
-  if (!edition.portrait && time > 11.71) return scenes[0]
-  return scenes[time > 7 ? 2 : time > 3 ? 1 : 0]
-}
-
-const galleryLeads: Partial<Record<string, string>> = {
-  head2toes: 'storefront',
-  offerly: 'nearby',
-}
-
-function galleryOrder(edition: Edition) {
-  const first = galleryLeads[edition.folder]
-  if (!first) return edition
-  const lead = edition.shots.find(([file]) => file === first)
-  if (!lead) return edition
-  return { ...edition, shots: [lead, ...edition.shots.filter(([file]) => file !== first)] }
-}
-
 type ZoomPoint = { x: number; y: number }
-type ViewerSource = 'film' | 'grid' | 'carousel'
+type ViewerSource = 'preview' | 'grid' | 'carousel'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 function Steps({
@@ -46,7 +25,7 @@ function Steps({
 }) {
   return (
     <div className="steps">
-      <span className="micro">
+      <span className="micro" aria-live="polite" aria-atomic="true">
         {pad(index + 1)} <span>/ {pad(count)}</span>
       </span>
       <button className="circle" aria-label={'Previous ' + noun} onClick={() => change(-1)}>
@@ -75,23 +54,100 @@ function useSwipe(change: (d: number) => void) {
     },
   }
 }
-function ProductMockup({
-  edition,
-  file,
-  children,
-}: {
-  edition: Edition
-  file: string
-  children: React.ReactNode
-}) {
+function ProductMockup({ edition, children }: { edition: Edition; children: React.ReactNode }) {
   if (edition.portrait) return <div className="iphone">{children}</div>
-  return (
-    <div className="macbook" data-product={edition.folder} data-view={file}>
-      <div className="mac-lid">
-        <div className="mac-display">{children}</div>
+  return <MacBook product={edition.folder}>{children}</MacBook>
+}
+
+function DevicePreview({
+  title,
+  edition,
+  open,
+}: {
+  title: string
+  edition: Edition
+  open: (i: number, trigger: HTMLButtonElement) => void
+}) {
+  const phone = edition.portrait
+  const [file, caption] = edition.shots[0]
+  if (edition.storeListing) {
+    return (
+      <div className="listing-preview">
+        <div className="listing-art">
+          {edition.shots.slice(0, 3).map(([id, label], index) => (
+            <button
+              type="button"
+              key={id}
+              aria-label={'Enlarge ' + label}
+              aria-haspopup="dialog"
+              onClick={(e) => open(index, e.currentTarget)}
+            >
+              <Image
+                src={screenBase(edition, 'thumbnail') + id + '.webp'}
+                width={608}
+                height={1080}
+                unoptimized
+                priority
+                alt={title + ' — ' + label}
+              />
+            </button>
+          ))}
+        </div>
+        <button
+          className="device-preview"
+          type="button"
+          aria-haspopup="dialog"
+          onClick={(e) => open(0, e.currentTarget)}
+        >
+          <span className="enlarge">
+            View all {edition.shots.length} previews <Arrow />
+          </span>
+        </button>
       </div>
-      <div className="mac-base" aria-hidden="true" />
-    </div>
+    )
+  }
+  return (
+    <button
+      type="button"
+      className="device-preview"
+      data-phone={phone || undefined}
+      aria-label="Enlarge preview"
+      aria-haspopup="dialog"
+      onClick={(e) => open(0, e.currentTarget)}
+    >
+      <span className="device-art">
+        {phone ? (
+          [1, 2, 0]
+            .filter((i) => i < edition.shots.length)
+            .map((i) => (
+              <Image
+                key={i}
+                src={
+                  screenBase(edition, i ? 'thumbnail' : 'preview') + edition.shots[i][0] + '.webp'
+                }
+                width={1432}
+                height={2964}
+                alt={i ? '' : title + ' — ' + caption}
+                unoptimized
+                priority={!i}
+              />
+            ))
+        ) : (
+          <MacBook product={edition.folder}>
+            <Image
+              unoptimized
+              priority
+              src={screenBase(edition) + file + '.webp'}
+              fill
+              alt={title + ' — ' + caption}
+            />
+          </MacBook>
+        )}
+      </span>
+      <span className="enlarge">
+        Enlarge preview <Arrow />
+      </span>
+    </button>
   )
 }
 
@@ -120,8 +176,7 @@ function Viewer({
     edition.folder === 'ee-institution' && file === 'queue'
       ? { x: 0.3, y: 0.79 }
       : { x: 0.5, y: edition.portrait ? 0.3 : 0.5 }
-  const path =
-    '/assets/' + edition.folder + (edition.portrait && !zoom ? '/iphone/' : '/screens/') + file
+  const path = screenBase(edition, zoom ? 'original' : 'preview') + file
   function select(i: number) {
     if (document.activeElement === stage.current) zoomButton.current?.focus({ preventScroll: true })
     changeScreen((i + frames.length) % frames.length)
@@ -145,8 +200,10 @@ function Viewer({
   useEffect(() => {
     const row = strip.current
     const active = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
-    if (row && active)
+    if (row && active) {
+      if (row.contains(document.activeElement)) active.focus({ preventScroll: true })
       row.scrollLeft = active.offsetLeft + (active.offsetWidth - row.clientWidth) / 2
+    }
   }, [index])
   useEffect(() => {
     if (zoom) stage.current?.focus({ preventScroll: true })
@@ -214,15 +271,15 @@ function Viewer({
           {failedPath === path ? (
             <p role="status">This view couldn’t load. Try another screen.</p>
           ) : (
-            <ProductMockup edition={edition} file={file}>
+            <ProductMockup edition={edition}>
               <Image
                 className="frame"
                 onError={() => setFailedPath(path)}
                 onLoad={(e) => positionZoom(e.currentTarget)}
                 unoptimized
                 src={path + '.webp'}
-                width={edition.portrait ? 900 : 1920}
-                height={edition.portrait ? 1800 : 1080}
+                width={edition.storeListing ? 1080 : edition.portrait ? 900 : 1920}
+                height={edition.storeListing ? 1920 : edition.portrait ? 1800 : 1080}
                 alt={title + ' — ' + label}
                 onClick={(e) => {
                   const image = e.currentTarget
@@ -272,7 +329,7 @@ function Viewer({
               <Image
                 unoptimized
                 src={'/assets/' + edition.folder + '/index/' + id + '.webp'}
-                width={edition.portrait ? 54 : 192}
+                width={edition.storeListing ? 61 : edition.portrait ? 54 : 192}
                 height={108}
                 alt=""
               />
@@ -286,17 +343,19 @@ function Viewer({
 
 export default function Gallery({
   project: item,
-  compact = false,
+  guided,
+  children,
 }: {
   project: FeaturedProject
-  compact?: boolean
+  guided: boolean
+  children?: React.ReactNode
 }) {
   const gallery = useRef<HTMLElement>(null)
+  const previewTrigger = useRef<HTMLButtonElement | null>(null)
   const [carousel, setCarousel] = useState(false)
   const [expanded, setExpanded] = useState(false)
-  const [preview, setPreview] = useState(0)
   const gym = useGymEdition()
-  const version = compact ? preview : Number(item.slug === 'rings' && gym)
+  const version = Number(item.slug === 'rings' && gym)
   const [selection, setSelection] = useState<{
     version: number
     index: number
@@ -319,15 +378,13 @@ export default function Gallery({
         ? '.shelf-strip button[aria-pressed="true"]'
         : source === 'grid'
           ? `.thumbs button[data-screen="${index}"]`
-          : '.film-open'
+          : '.device-preview'
     requestAnimationFrame(() => {
-      const button = gallery.current?.querySelector<HTMLButtonElement>(target)
+      const button =
+        source === 'preview' && previewTrigger.current?.isConnected
+          ? previewTrigger.current
+          : gallery.current?.querySelector<HTMLButtonElement>(target)
       button?.focus({ preventScroll: true })
-      // The trigger sits below the picture. It can remain reachable after
-      // the entire film has scrolled behind the header.
-      if (source === 'film') {
-        button?.closest('.film')?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-      }
       if (source === 'grid') button?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     })
   }
@@ -335,11 +392,9 @@ export default function Gallery({
     setSelection(undefined)
     setExpanded(false)
   }, [version])
-  const path =
-    '/assets/' + edition.folder + (edition.portrait ? '/iphone-thumbnails/' : '/thumbnails/')
+  const path = screenBase(edition, 'thumbnail')
   function switchVersion(next: number) {
-    if (compact) setPreview(next)
-    else switchRingsEdition(next === 1)
+    switchRingsEdition(next === 1)
   }
   const versions = item.editions.length > 1 && (
     <div className="versions" role="group" aria-label="Rings product">
@@ -368,24 +423,6 @@ export default function Gallery({
     </div>
   )
   const visible = collapsible && !expanded ? edition.shots.slice(0, 3) : edition.shots
-  const film = (
-    <FilmPreview
-      key={edition.folder}
-      title={item.title}
-      folder={edition.folder}
-      open={(time) => {
-        const file = screenAt(time, original)
-        select(
-          Math.max(
-            0,
-            edition.shots.findIndex(([id]) => id === file),
-          ),
-          'film',
-        )
-      }}
-      deferPoster={compact && item.slug !== 'rings'}
-    />
-  )
   const viewer = source && (
     <Viewer
       title={item.title}
@@ -395,46 +432,52 @@ export default function Gallery({
       close={closeViewer}
     />
   )
-  if (compact) {
-    return (
-      <article
-        ref={gallery}
-        id={item.slug}
-        className="feature"
-        aria-labelledby={'title-' + item.slug}
-      >
-        <FeatureHeading project={item} gym={!!version} />
-        {film}
-        <div className="feature-info">
-          <p aria-live="polite">{edition.contribution}</p>
-          {versions}
-        </div>
-        {viewer}
-      </article>
-    )
-  }
   return (
     <section ref={gallery} id="gallery" aria-label={item.title} className="gallery case">
       <div className="showcase">
         <div className="show-info">
+          {guided && (
+            <header className="case-intro">
+              <span className="micro">{item.subject}</span>
+              <h1>{item.title}</h1>
+              {versions}
+            </header>
+          )}
           <div aria-live="polite" className="story">
-            <span className="micro">
-              {item.field} · {item.role}
-            </span>
-            <h1 className={'title title-' + item.slug}>{item.title}</h1>
+            {!guided && (
+              <span className="micro">
+                {item.field} · {item.role}
+              </span>
+            )}
+
             <p key={edition.folder} className="rise">
-              {edition.description}
+              {edition.contribution}
             </p>
           </div>
-          {versions}
+          {guided && (
+            <div className="case-media">
+              <span>{item.role}</span>
+            </div>
+          )}
         </div>
-        {film}
+        <DevicePreview
+          key={edition.folder}
+          title={item.title}
+          edition={edition}
+          open={(i, trigger) => {
+            previewTrigger.current = trigger
+            select(i, 'preview')
+          }}
+        />
       </div>
-      <div className="gallery-heading">
+      {children}
+      {item.slug === 'rings' && <div id="gym-crm-screens" />}
+      <div className="gallery-heading" id="screens">
         <div>
-          <h2>Product screens</h2>
+          <h2>{edition.storeListing ? 'Google Play previews' : 'Product screens'}</h2>
           <span>
-            {edition.shots.length} screens{edition.sample ? ' · Sample data' : ''}
+            {edition.shots.length} views{edition.sample ? ' · Sample data' : ''}
+            {guided && ' · Select to enlarge'}
           </span>
         </div>
         <div className="screen-mode" role="group" aria-label="Screen layout">
@@ -446,17 +489,6 @@ export default function Gallery({
           </button>
         </div>
       </div>
-      {!carousel && collapsible && (
-        <button
-          className="line show-screens"
-          aria-controls="product-screens"
-          aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
-        >
-          {expanded ? 'Show fewer screens' : 'View all ' + edition.shots.length + ' screens'}
-          <Arrow dir={expanded ? 'top' : 'down'} />
-        </button>
-      )}
       {carousel ? (
         <ScreenCarousel
           key={edition.folder}
@@ -468,6 +500,7 @@ export default function Gallery({
       ) : (
         <div
           id="product-screens"
+          data-listing={edition.storeListing || undefined}
           className={'thumbs' + (edition.portrait ? ' portrait' : '')}
           key={edition.folder}
         >
@@ -480,11 +513,11 @@ export default function Gallery({
               aria-label={caption}
             >
               <div className="proof">
-                <ProductMockup edition={edition} file={file}>
+                <ProductMockup edition={edition}>
                   <Image
                     src={path + file + '.webp'}
-                    width={edition.portrait ? 450 : 800}
-                    height={edition.portrait ? 900 : 500}
+                    width={edition.storeListing ? 608 : edition.portrait ? 450 : 800}
+                    height={edition.storeListing ? 1080 : edition.portrait ? 900 : 500}
                     unoptimized
                     alt={item.title + ' ' + edition.name + ' — ' + caption}
                   />
@@ -496,6 +529,17 @@ export default function Gallery({
             </button>
           ))}
         </div>
+      )}
+      {!carousel && collapsible && (
+        <button
+          className="line show-screens"
+          aria-controls="product-screens"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? 'Show fewer screens' : 'View all ' + edition.shots.length + ' screens'}
+          <Arrow dir={expanded ? 'top' : 'down'} />
+        </button>
       )}
       {viewer}
     </section>

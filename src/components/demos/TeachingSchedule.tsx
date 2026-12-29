@@ -1,139 +1,177 @@
 import Image from 'next/image'
 import { useState } from 'react'
+import { FiCalendar, FiCheck, FiClock, FiChevronDown, FiCornerUpLeft, FiPlus } from 'react-icons/fi'
+import './ee-workspace.css'
 
-const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
-const hours = ['13:00', '14:30', '16:00', '17:30']
-// The same teacher takes all these classes. One slot is one 90-minute lesson.
-const lessons = [
-  { title: 'Conversation Club', slot: 14 },
-  { title: 'IELTS Preparation', slot: 1 },
-  { title: 'Academic Reading', slot: 16 },
-  { title: 'Business English', slot: 10 },
-  { title: 'Creative Writing', slot: 7 },
-  { title: 'Speaking Skills', slot: 4 },
-  { title: 'English Foundations', slot: 8 },
-  { title: 'Conversation Club', slot: 3 },
-  { title: 'Creative Writing', slot: 13 },
-  { title: 'Speaking Skills', slot: 19 },
+const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu']
+const hours = ['14:00', '16:00', '18:00']
+const courses = {
+  vip: { title: 'VIP English', student: 'Ahmed Khalifa', taught: 3 },
+  business: { title: 'Business English', student: 'Maya Salem', taught: 9 },
+  ielts: { title: 'IELTS prep', student: 'Daniel Lee', taught: 12 },
+  speaking: { title: 'Conversation', student: 'Nina Ali', taught: 6 },
+}
+
+type Lesson = { course: keyof typeof courses; topic: string; slot: number; attended: boolean }
+const week: Lesson[] = [
+  { course: 'vip', topic: 'Talking about past events', slot: 0, attended: false },
+  { course: 'vip', topic: 'Describing daily routines', slot: 8, attended: false },
+  { course: 'vip', topic: 'Planning a trip', slot: 13, attended: false },
+  { course: 'business', topic: 'Negotiating a contract', slot: 7, attended: false },
+  { course: 'business', topic: 'Handling objections', slot: 2, attended: false },
+  { course: 'ielts', topic: 'Reading for detail', slot: 4, attended: false },
+  { course: 'ielts', topic: 'Evaluating an argument', slot: 12, attended: false },
+  { course: 'speaking', topic: 'Giving directions', slot: 3, attended: false },
+  { course: 'speaking', topic: 'Asking for advice', slot: 11, attended: false },
 ]
 const dayOf = (slot: number) => Math.floor(slot / hours.length)
 const when = (slot: number) =>
-  weekdays[dayOf(slot)] + ' ' + (21 + dayOf(slot)) + ' Dec · ' + hours[slot % hours.length]
+  weekdays[dayOf(slot)] + ' ' + (27 + dayOf(slot)) + ' Dec · ' + hours[slot % hours.length]
+
+type Action =
+  | { mode: 'view' }
+  | { mode: 'move'; target: number | null }
+  | { mode: 'moved'; from: number; index: number }
 
 export default function TeachingSchedule() {
-  const [slots, setSlots] = useState(() => lessons.map((item) => item.slot))
-  const [lesson, setLesson] = useState(0)
-  const [day, setDay] = useState(dayOf(lessons[0].slot))
-  const [proposal, propose] = useState<number | null>(null)
-  const [previous, setPrevious] = useState<number | null>(null)
-  const current = slots[lesson]
-  const conflict = proposal === null ? -1 : slots.indexOf(proposal)
-  const canMove = proposal !== null && conflict === -1
-  const title = lessons[lesson].title
-  function move(slot: number) {
-    if (slots.includes(slot)) return
-    setSlots(slots.map((value, i) => (i === lesson ? slot : value)))
-    setPrevious(previous === slot ? null : current)
-    propose(null)
+  const [lessons, setLessons] = useState(week)
+  const [selected, setSelected] = useState(0)
+  const [day, setDay] = useState(0)
+  const [action, setAction] = useState<Action>({ mode: 'view' })
+  const lesson = lessons[selected]
+  const course = courses[lesson.course]
+  const taught =
+    course.taught + 1.5 * lessons.filter((l) => l.course === lesson.course && l.attended).length
+  const moving = action.mode === 'move'
+  const target = moving ? action.target : null
+  const emptyDay = !moving && !lessons.some((l) => dayOf(l.slot) === day)
+  const conflict = lessons.find((l) => l.slot === target)
+
+  function inspect(index: number) {
+    setSelected(index)
+    setDay(dayOf(lessons[index].slot))
+    setAction({ mode: 'view' })
+  }
+
+  function chooseDay(nextDay: number) {
+    if (nextDay === day) return
+    setDay(nextDay)
+    if (moving) setAction({ mode: 'move', target: null })
+    else {
+      const first = lessons
+        .filter((l) => dayOf(l.slot) === nextDay)
+        .sort((a, b) => a.slot - b.slot)[0]
+      if (first) setSelected(lessons.indexOf(first))
+    }
+  }
+
+  function propose(slot: number) {
     setDay(dayOf(slot))
+    setAction({ mode: 'move', target: slot })
   }
-  function chooseDay(d: number) {
-    setDay(d)
-    propose(null)
+
+  function suggest() {
+    const from = target ?? lesson.slot
+    const minutes = (slot: number) => dayOf(slot) * 24 * 60 + (slot % hours.length) * 120
+    const distance = (slot: number) => Math.abs(minutes(slot) - minutes(from))
+    const openings = Array.from({ length: weekdays.length * hours.length }, (_, i) => i).filter(
+      (slot) => !lessons.some((l) => l.slot === slot),
+    )
+    propose(openings.sort((a, b) => distance(a) - distance(b))[0])
   }
+
+  function update(changes: Partial<Lesson>, next: Action, index = selected) {
+    setSelected(index)
+    setLessons(lessons.map((item, i) => (i === index ? { ...item, ...changes } : item)))
+    setDay(dayOf(changes.slot ?? lessons[index].slot))
+    setAction(next)
+  }
+
   return (
-    <div className="crm-stage school-stage">
-      <div className="crm-bar">
+    <div className="school-stage ee-board">
+      <div className="ee-brand">
         <Image
           src="/assets/ee-institution/ee-logo-horizontal.svg"
           width={113}
           height={36}
           alt="Excellent English"
         />
-        <span>Teaching schedule</span>
-        <span className="crm-period">21 – 25 Dec 2026</span>
+        <strong>Teaching schedule</strong>
+        <span>Michael Harris</span>
       </div>
-      <div className="ee-main">
-        <div className="ee-request">
-          <label htmlFor="ee-lesson">Reschedule a class</label>
-          <div className="ee-course">
-            <select
-              id="ee-lesson"
-              value={lesson}
-              onChange={(e) => {
-                const next = Number(e.target.value)
-                setLesson(next)
-                setPrevious(null)
-                chooseDay(dayOf(slots[next]))
-              }}
-            >
-              {lessons.map(({ title }, i) => (
-                <option value={i} key={i}>
-                  {title} · {when(slots[i])}
-                </option>
-              ))}
-            </select>
-            <span aria-hidden="true">{title}</span>
-            <svg
-              viewBox="0 0 16 16"
-              width="17"
-              height="17"
-              stroke="currentColor"
-              fill="none"
-              strokeWidth="1.7"
-              aria-hidden="true"
-            >
-              <path d="M2 5l6 6 6-6" />
-            </svg>
+      <div className="ee-desk">
+        <div className="ee-planner" role="group" aria-label="Michael Harris’ timetable">
+          <div className="ee-month">
+            <strong>27–31 December 2026</strong>
+            <span>Dubai time</span>
           </div>
-          <div className="ee-origin">
-            <span>{when(current)}</span>
-            <span>Leo Brooks · 90 min</span>
-          </div>
-        </div>
-        <div className="ee-calendar" role="group" aria-label="Leo Brooks’ timetable">
-          <div className="ee-week">
-            <span className="ee-zone">Dubai</span>
-            {weekdays.map((name, i) => (
+          <div className="ee-days">
+            {weekdays.map((name, d) => (
               <div key={name}>
                 <span>
-                  {name} <b>{21 + i}</b>
+                  {name} <b>{27 + d}</b>
                 </span>
-                <button onClick={() => chooseDay(i)} aria-pressed={day === i}>
-                  {name} <b>{21 + i}</b>
+                <button aria-pressed={d === day} onClick={() => chooseDay(d)}>
+                  {name} <b>{27 + d}</b>
                 </button>
               </div>
             ))}
           </div>
           {hours.map((hour, h) => (
-            <div className="ee-row" key={hour}>
+            <div className="ee-slots" key={hour}>
               <span>{hour}</span>
               {weekdays.map((name, d) => {
                 const slot = d * hours.length + h
-                const index = slots.indexOf(slot)
-                const original = slot === current
-                const chosen = slot === proposal
-                const label = index < 0 ? 'Available' : lessons[index].title
+                const index = lessons.findIndex((l) => l.slot === slot)
+                const event = lessons[index]
+                const info = event && courses[event.course]
+                const current = index === selected
+                const proposed = target === slot
                 return (
                   <button
                     key={name}
-                    className={index < 0 ? 'ee-free' : original ? 'ee-current' : 'ee-busy'}
-                    data-active-day={d === day}
-                    aria-pressed={chosen}
-                    aria-label={when(slot) + ', ' + label + (original ? ', current time' : '')}
+                    data-day={d === day}
+                    data-course={event?.course}
+                    data-state={
+                      current
+                        ? 'current'
+                        : proposed
+                          ? conflict
+                            ? 'conflict'
+                            : 'proposed'
+                          : undefined
+                    }
+                    disabled={(emptyDay || lesson.attended) && !event}
+                    aria-pressed={moving ? proposed : current}
+                    aria-label={
+                      when(slot) +
+                      ', ' +
+                      (info
+                        ? info.title + ', ' + info.student + (event.attended ? ', attended' : '')
+                        : 'Available')
+                    }
                     onClick={() => {
-                      setDay(d)
-                      propose(chosen || original ? null : slot)
+                      if (current || (event && !moving)) inspect(index)
+                      else propose(slot)
                     }}
                   >
-                    {index >= 0 ? (
-                      label
-                    ) : chosen ? (
-                      'Selected'
+                    {event ? (
+                      <>
+                        <b>{info.title}</b>
+                        <span>{info.student}</span>
+                        {event.attended && (
+                          <small>
+                            <FiCheck />
+                            Attended
+                          </small>
+                        )}
+                      </>
+                    ) : proposed ? (
+                      <b>New time</b>
                     ) : (
                       <>
-                        <span>Available</span>
-                        <b aria-hidden="true">+</b>
+                        <FiPlus />
+                        <span>Open</span>
                       </>
                     )}
                   </button>
@@ -142,43 +180,124 @@ export default function TeachingSchedule() {
             </div>
           ))}
         </div>
-        <div className="ee-review">
-          <div role="status" className={conflict >= 0 ? 'ee-conflict' : ''}>
-            {proposal !== null ? (
-              <>
-                <strong>{when(proposal)}</strong>
-                {conflict >= 0
-                  ? 'Leo is teaching ' + lessons[conflict].title + '. Choose a free time.'
-                  : 'Leo is available for the full 90 minutes.'}
-              </>
-            ) : previous !== null ? (
-              <>
-                <strong>Schedule updated</strong>
-                {when(previous)} is now available.
-              </>
-            ) : (
-              <>
-                <strong>Choose a new time</strong>
-                Select an available slot in Leo’s schedule.
-              </>
-            )}
-          </div>
-          {previous !== null && proposal === null ? (
-            <button onClick={() => move(previous)}>Undo move</button>
+        <div className="ee-inspector">
+          {emptyDay ? (
+            <div className="ee-topic">
+              No lessons on {weekdays[day]} {27 + day} Dec
+            </div>
           ) : (
-            <button disabled={!canMove} onClick={() => canMove && move(proposal)}>
-              Confirm move
-            </button>
+            <>
+              <label className="ee-switch">
+                <span>{course.student}</span>
+                <FiChevronDown />
+                <select
+                  aria-label="Select a lesson"
+                  value={selected}
+                  onChange={(e) => inspect(Number(e.target.value))}
+                >
+                  {lessons.map(({ slot, course }, i) => (
+                    <option key={i} value={i}>
+                      {courses[course].student} · {when(slot)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="ee-topic" key={selected}>
+                {lesson.topic}
+              </div>
+              <div className="ee-origin">
+                <FiClock />
+                {when(lesson.slot)} · 90 min
+              </div>
+            </>
+          )}
+          {moving ? (
+            <>
+              <div role="status" className="ee-target" data-conflict={!!conflict}>
+                <strong>{target === null ? 'Choose a new time' : when(target)}</strong>
+                {conflict
+                  ? 'Michael is teaching ' + courses[conflict.course].title + '.'
+                  : target === null
+                    ? 'Pick an opening on the calendar.'
+                    : 'Michael is free for this lesson.'}
+              </div>
+              {(target === null || conflict) && (
+                <button className="ee-suggest" onClick={suggest}>
+                  Find nearest opening
+                </button>
+              )}
+              <div className="ee-commands">
+                <button
+                  disabled={target === null || !!conflict}
+                  onClick={() =>
+                    target !== null &&
+                    !conflict &&
+                    update({ slot: target }, { mode: 'moved', from: lesson.slot, index: selected })
+                  }
+                >
+                  Confirm move
+                </button>
+                <button onClick={() => inspect(selected)}>Cancel</button>
+              </div>
+            </>
+          ) : (
+            <>
+              {!emptyDay && (
+                <div className="lesson-hours" aria-live="polite">
+                  <strong>{30 - taught} hours left</strong>
+                  <div className="ee-meter">
+                    <i style={{ transform: 'scaleX(' + taught / 30 + ')' }} />
+                  </div>
+                  <div>{taught} of 30 hours taught</div>
+                </div>
+              )}
+              <div role="status" className="ee-feedback">
+                {action.mode === 'moved' ? (
+                  <>
+                    <span>Schedule updated · {when(lessons[action.index].slot)}</span>
+                    <button
+                      onClick={() => update({ slot: action.from }, { mode: 'view' }, action.index)}
+                    >
+                      <FiCornerUpLeft />
+                      Undo move
+                    </button>
+                  </>
+                ) : (
+                  !emptyDay &&
+                  lesson.attended && (
+                    <span>
+                      <FiCheck />
+                      Attended · 1.5 hours recorded
+                    </span>
+                  )
+                )}
+              </div>
+              {!emptyDay && (
+                <div className="ee-commands">
+                  <button onClick={() => update({ attended: !lesson.attended }, { mode: 'view' })}>
+                    {lesson.attended ? (
+                      <>
+                        <FiCornerUpLeft />
+                        Undo attendance
+                      </>
+                    ) : (
+                      <>
+                        <FiCheck />
+                        Mark attended
+                      </>
+                    )}
+                  </button>
+                  {!lesson.attended && (
+                    <button onClick={() => setAction({ mode: 'move', target: null })}>
+                      <FiCalendar />
+                      Reschedule a class
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </div>
-      </div>
-      <div className="crm-foot">
-        <div className="ee-key">
-          <span>Current class</span>
-          <span>Busy</span>
-          <span>Available</span>
-        </div>
-        <span>Sample schedule · Dubai time</span>
       </div>
     </div>
   )

@@ -1,5 +1,20 @@
-import Link from 'next/link'
-import type { Project } from '@/constants'
+import { FaWhatsapp } from 'react-icons/fa6'
+import { profile } from '@/constants'
+
+export function WhatsAppLink() {
+  return (
+    <a
+      className="whatsapp-link"
+      href={'https://wa.me/' + profile.whatsapp.slice(1)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={'WhatsApp ' + profile.whatsapp}
+    >
+      <FaWhatsapp aria-hidden="true" />
+      <bdi dir="ltr">{profile.whatsapp.replace(/(\+971)(\d{2})(\d{3})(\d{4})/, '$1 $2 $3 $4')}</bdi>
+    </a>
+  )
+}
 export function Arrow({ dir = 'up' }: { dir?: 'up' | 'down' | 'left' | 'right' | 'top' }) {
   return (
     <svg
@@ -16,12 +31,13 @@ export function Arrow({ dir = 'up' }: { dir?: 'up' | 'down' | 'left' | 'right' |
     </svg>
   )
 }
-export function Wordmark() {
+export function LogoMark() {
   return (
-    <Link className="wordmark" href="/" aria-label="Stavio home">
-      Stavio
-      <i aria-hidden="true" />
-    </Link>
+    <svg width="35" height="32" viewBox="0 0 35 32" fill="currentColor" aria-hidden="true">
+      <path d="M9 1h26l-5 8H4L9 1Z" />
+      <path d="M6 12h26l-5 8H1l5-8Z" />
+      <path d="M5 23h21l-5 8H0l5-8Z" />
+    </svg>
   )
 }
 export function Kicker({ children }: { children: React.ReactNode }) {
@@ -33,19 +49,6 @@ export function Label({ code, children }: { code: string; children: React.ReactN
       <span aria-hidden="true">{code}</span>
       {children}
     </span>
-  )
-}
-export function List({ items }: { items: Project[] }) {
-  return (
-    <div className="project-list">
-      {items.map((p) => (
-        <Link className="list-item" key={p.slug} href={'/work/' + p.slug}>
-          <span>{p.title}</span>
-          <span>{p.field}</span>
-          <Arrow />
-        </Link>
-      ))}
-    </div>
   )
 }
 export function PageIntro({

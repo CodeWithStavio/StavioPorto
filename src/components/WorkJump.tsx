@@ -18,7 +18,7 @@ export default function WorkJump() {
       }}
     >
       <option value="" disabled>
-        Selected work
+        Jump to project
       </option>
       {projects.map(({ slug, title }) => (
         <option key={slug} value={slug}>

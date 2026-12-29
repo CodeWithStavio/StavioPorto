@@ -329,43 +329,54 @@ function cards(root, logo) {
     )
   }
 }
-function microphone(root, logo) {
-  const g = add(root, new T.Group(), 0, 3, 0)
-  g.rotation.set(0.16, -0.32, -0.34)
-  const blue = metal(0x465bff, 0.22, 0.52)
-  box(g, black, 276, 457, 254, 96, 0, 66, 0)
-  box(g, chrome, 260, 59, 248, 29, 0, 277, 0)
-  for (let i = 0; i < 9; i++) {
-    const y = 276 - 29 * i
-    const radius = 144 - Math.max(0, y - 201) ** 2 / 248
-    const fin = mesh(g, new T.CylinderGeometry(radius, radius, 15, 80), chrome, 0, y, 0)
-    fin.scale.z = 0.97
+// Wave's sample story pairs an interview with the museum's revised bulletin.
+function news(root) {
+  const paper = add(root, new T.Group(), -16, 12, 0)
+  paper.rotation.set(-0.19, 0.24, 0.12)
+  for (let i = 7; i >= 0; i--) {
+    const page = box(paper, metal(i % 2 ? 0xd6d2c7 : 0xfff9ed, 1, 0), 596, 610, 3, 1, i, -i, -i * 3)
+    page.rotation.z = -i * 0.009
   }
-  box(g, chrome, 298, 228, 277, 94, 0, -51, 0)
-  box(g, black, 307, 111, 284, 50, 0, -28, 0)
-  box(g, blue, 313, 96, 291, 47, 0, -28, 0)
-  print(g, 79, 56, (c) => c.drawImage(logo, 5, 0, 69, 55), 0, -33, 150)
-  box(g, chrome, 27, 228, 17, 8, 0, 167, 134)
-  box(g, black, 110, 72, 80, 30, 0, -259, 0)
-  const path = new T.CatmullRomCurve3(
-    [
-      [-197, 7],
-      [-196, -125],
-      [-154, -210],
-      [0, -223],
-      [154, -210],
-      [196, -125],
-      [197, 7],
-    ].map(([x, y]) => new T.Vector3(x, y, 0)),
-  )
-  mesh(g, new T.TubeGeometry(path, 100, 21, 32, false), chrome, 0, 0, 0)
-  for (const s of [-1, 1]) {
-    const h = add(g, new T.Group(), 165 * s, 4, 0)
-    h.rotation.y = (s * pi) / 2
-    disc(h, black, 52, 61, 0, 0, 13)
-    disc(h, chrome, 46, 16, 0, 0, 47)
-    disc(h, blue, 23, 3, 0, 0, 56)
-  }
+  print(paper, 596, 610, (c) => {
+    c.fillStyle = '#fbf8ef'
+    c.fillRect(0, 0, 596, 610)
+    c.fillStyle = '#121622'
+    c.font = 'bold 25px monospace'
+    c.fillText('CITY NEWS', 32, 54)
+    c.textAlign = 'right'
+    c.fillText('CULTURE', 564, 54)
+    c.textAlign = 'left'
+    for (const y of [69, 77, 275]) c.fillRect(32, y, 532, y === 69 ? 4 : 2)
+    c.font = 'bold 76px Georgia'
+    c.letterSpacing = '-3px'
+    c.fillText('Museum opens', 28, 165, 538)
+    c.fillText('on Friday', 28, 244)
+    // Engraved museum façade.
+    c.fill(new Path2D('M48 375 L298 296 L548 375 Z'))
+    c.fillStyle = '#fbf8ef'
+    c.fill(new Path2D('M100 367 L298 306 L496 367 Z'))
+    c.fillStyle = '#121622'
+    for (let i = 0; i < 6; i++) {
+      const x = 88 + i * 78
+      c.fillRect(x, 398, 30, 130)
+      for (let k = 0; k < 3; k++) c.fillRect(x + 33 + k * 4, 398, 2, 130)
+      for (const y of [392, 526]) c.fillRect(x - 7, y, 52, 9)
+    }
+    for (const y of [380, 539, 550, 561]) c.fillRect(64, y, 468, 6)
+    c.strokeStyle = '#254bff'
+    c.lineWidth = 12
+    c.stroke(new Path2D('M114 238 Q215 191 366 196 M143 226 L343 217'))
+  }, 0, 0, 2)
+  const correction = print(root, 396, 142, (c) => {
+    c.fillStyle = '#153fe0'
+    c.fillRect(0, 0, 396, 142)
+    c.fillStyle = 'white'
+    c.font = 'bold 23px monospace'
+    c.fillText('REVISED OPENING', 26, 40)
+    c.font = 'bold 76px Arial'
+    c.fillText('Sunday', 22, 110)
+  }, 185, -93, 155)
+  correction.rotation.z = -0.12
 }
 function keys(root) {
   const fob = add(root, new T.Group(), -133, 9, 47)
@@ -430,7 +441,7 @@ function keys(root) {
 const setups = {
   acelounge: [coffee, '#ffa54a', '#f16b24', '#b32b09'],
   divvy: [split, '#514130', '#28231f', '#100e0b'],
-  wave: [microphone, '#618bff', '#294cea', '#121046'],
+  wave: [news, '#618bff', '#294cea', '#121046'],
   fuse: [cards, '#48ddb2', '#0c8574', '#02212c'],
   gatecar: [keys, '#e1edff', '#93b3fb', '#415eb9'],
 }
@@ -448,7 +459,7 @@ export async function shoot(slug) {
   add(scene, new T.DirectionalLight(0xfff8ef, 0.96), -3, 6, 8)
   add(scene, new T.DirectionalLight(0xd8ebff, 1.13), 4, 3, -4)
   const logo = new Image()
-  if (slug !== 'gatecar') {
+  if (slug !== 'gatecar' && slug !== 'wave') {
     logo.src = '/logos/' + slug + '.webp'
     await logo.decode()
   }

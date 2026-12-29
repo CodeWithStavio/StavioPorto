@@ -13,24 +13,45 @@ Run `npm run lint`, `npm run build` and `npm test`. The Playwright suite uses Go
 ## Updating the portfolio
 
 - Edit the profile, projects, media labels and experience in `src/constants.ts`. Work pages and sitemap entries follow that data.
-- Keep the opening poster (`still.webp`) beside the films in `public/assets/<folder>`. Use independent app captures at their natural proportions in `screens/`. Set `portrait: true` for mobile galleries and put the matching transparent iPhone mockups in `iphone/`. Desktop galleries draw the MacBook in CSS. Zoom uses the original screenshot on both platforms. Run `node scripts/gallery-thumbnails.mjs` after changing screenshots to refresh the smaller WebP copies for the grid, archive and viewer controls.
-- Supply silent 12-second H.264 loops at 48 fps as `film.mp4` (1920×1080) and `mobile.mp4` (1280×720). Each contains three four-second scenes. For screenshot galleries, the midpoint of each transition occurs at 3.2, 7.2 and 11.2 seconds. Set the edition’s `scenes` to the ordered screen filenames without extensions if the loop differs from the gallery order.
+- Keep original app screenshots in `public/assets/<folder>/screens/`. Run `node scripts/gallery-thumbnails.mjs` to frame the mobile captures for iPhone 17 Pro Max and rebuild thumbnails. Desktop captures share `MacBook.tsx`. Zoom always uses the original file.
 - Run `node scripts/index-objects.mjs` and `node scripts/polish/render.mjs --index` to rebuild the project objects shown with reduced motion or without WebGL.
-- On phones, touch devices and with reduced motion, tap the preview or Play to start inline playback. View screens opens the gallery. Desktop previews play when visible unless paused. The Rings CRM uses its own folder and the `#gym-crm` link.
-- The résumé is `public/resume.pdf`. The contact form opens a local email draft and does not send or store submissions.
+- The Rings CRM has a separate dark gallery in `rings-crm`. Link to it with `/work/rings#gym-crm`.
+- The résumé is `public/resume.pdf`.
 - Generate 1200×630 social previews in `public/social` with `node scripts/social-cards.mjs` after changing titles or artwork. Use Node 22.18+ and Google Chrome.
 - Each featured project has a demo in `src/components/Walkthrough.tsx`. To link directly to one, use `/work/two-connect#interface`. Demo changes stay in local component state.
-- The site shares one background canvas between pages. Set the project colours in `src/lib/project-colors.ts` and edit the folded surface in `src/lib/spatial/backdrop.ts`. It renders on demand and stays off with reduced motion or without WebGL 2.
-- Rings keeps its seven-layer 3D member demo at `#interface`. Its gym CRM at `#gym-crm-interface` uses sample daily entries in `GymReport.tsx` that reconcile with the weekly profit and loss screenshot. The CSV follows the selected date range. EE uses `TeachingSchedule.tsx` to check for conflicts before moving a class. Both CRM demos work without WebGL. Use `node scripts/register.mjs` to regenerate the EE home cover. Two Connect uses sample daily counts that add up to the weekly totals in the screenshots.
+- The fluted hero and project lighting share one canvas. The renderer sleeps when idle. The social preview script also generates static glass backgrounds for reduced motion and browsers without WebGL 2.
+- Rings uses a booking pass and a gym waitlist demo. EE uses a teaching calendar with conflict checking. Two Connect uses an order investigation with a retry workflow.
 - AceLounge, Divvy, Wave, FUSE and GateCar run with local example data in `src/components/demos/`. The Wave example uses fictional transcripts and preset results. The FUSE wallet simulates payments. No models or payment services run in these demos.
-- Rebuild an illustrated project film with `node scripts/films/render.mjs divvy` using Chrome and FFmpeg. Substitute `acelounge`, `gatecar`, `wave` or `fuse` as needed. Append `--proof` to review nine frames without overwriting the film. Chapters start at 0, 4 and 8 seconds. Refresh the matching share card with `node scripts/social-cards.mjs films-divvy`.
 - Run `node scripts/archive-thumbnails.mjs` to render their covers, index objects and small archive crops with Chrome and Three.js. The logos in `scripts/covers/` come from the original project repositories.
-- The Head2Toes demo uses fitted outlines for the sample hand and runs LiteRT locally in a worker for personal photos. The dev and build scripts copy the browser runtime from npm. See `public/assets/head2toes/try-on/NOTICE.txt` for model credits. The live preview uses only the bottle thumbnails from the six shade studies. Run `node scripts/polish/render.mjs` with Chrome and FFmpeg installed to regenerate the silent MP4 files and WebP posters. The `--sample` option renders a contact sheet at `/tmp/stavio-polish.jpg`.
+- The Head2Toes demo uses fitted outlines for the sample hand and runs LiteRT locally in a worker for personal photos. The dev and build scripts copy the browser runtime from npm. See `public/assets/head2toes/try-on/NOTICE.txt` for model credits. The live preview uses only the bottle thumbnails from the six shade studies.
+
+## Contact form
+
+The Next.js server sends mail through the existing cPanel mailbox. In cPanel, open Email Accounts and select Connect Devices to confirm the outgoing server. Set `SMTP_USER` to the full sending address and `SMTP_PASSWORD` to its mailbox password in the ignored `.env.local`. Use a dedicated mailbox where possible. The defaults are `mail.stavio.dev` and port 465 with TLS. Set `SMTP_HOST` or `SMTP_PORT` to override them. Port 587 requires STARTTLS. Restart the server after changes.
+
+In Vercel, add the same credentials as sensitive server variables for Production and redeploy. Keep them out of Git, public variables and untrusted previews. Without credentials the form opens a draft in the visitor’s email app.
+
+`POST /api/contact` sends plain text to `profile.email` with the visitor as Reply-To. The server validates the payload, checks the browser origin and a hidden spam field, and allows three attempts per IP per ten minutes on each Vercel instance. This limit resets on cold starts. The host’s mail quotas still apply.
+
+## Private alerts
+
+1. Use `clients@stavio.dev` for `SMTP_USER`. The visit log goes from that mailbox to itself. Contact enquiries still go to `profile.email`.
+2. Create a dedicated bot with [BotFather](https://t.me/BotFather) using `/newbot`. Open the new bot and press Start in a private chat. Set `TELEGRAM_BOT_TOKEN` to the bot token and `TELEGRAM_CHAT_ID` to your numeric private chat ID. Keep both in server settings. Never put them in a browser URL, repository or public variable.
+3. Use `VISIT_ALERTS=true` before building to turn on visit sharing. The default is on for Vercel Production only. Set it to `false` to disable visit reports while keeping Telegram contact notifications. Configure credentials at build and runtime, then rebuild and restart. Keep real credentials out of previews.
+4. Vercel requests use the platform's IP header. A directly hosted Node server uses the peer address. Set `VISIT_TRUST_CLOUDFLARE=true` only if all traffic to the origin must pass through Cloudflare and the origin rejects direct requests. Otherwise leave it off. A proxy or VPN can mask a visitor's address.
+
+Visitors can allow or decline visit sharing and change their choice under **Visit privacy** in the footer. Closing the prompt leaves sharing off. Do Not Track and Global Privacy Control disable visit reports. The choice is stored locally. After consent, the server groups tabs and page reloads using a signed first-party `stavio_visit` cookie with a random reference. The cookie is HTTP-only, scoped to `/api/visits`, restricted to same-site requests, secure over HTTPS and expires after 30 minutes without a report. Stopping sharing requests deletion of the cookie.
+
+The first page of a visit triggers one email. Each new page or reload sends a fresh Telegram notification with the visit reference. As sections stay visible, scrolling progresses or the résumé is downloaded, the site edits that page's message. A visible section does not imply it was read. The final update is best effort when a tab closes. These reports do not capture login credentials, URL parameters, form drafts or hardware addresses.
+
+Telegram also gets the name, reply address and message from accepted contact submissions, independently of visit sharing. A Telegram outage does not undo email delivery. Drafts opened in an email app bypass the server. Reports remain in your mailbox and private chat until you delete them. Set an appropriate retention period in both. The site has no separate visitor database. Visit starts are limited per instance to six per address and sixty total per ten-minute window. Use host-level rate limits for protection across instances.
 
 ## Search and sharing
 
-The canonical origin defaults to `https://www.stavio.dev`. Page metadata, structured data, `/sitemap.xml` and the optional `/llms.txt` reading index share route data in `src/lib/seo.config.ts`. Check the first release date before setting `FILMS_PUBLISHED_AT` in the build environment. Set it only if the films share that actual publication timestamp. Until then, the film pages use generic media markup and remain in the video sitemap. Update the scene descriptions in `src/lib/films.ts` when an edit changes.
+See the [search launch checklist](docs/search-launch.md) for per-page search targets, verification, IndexNow and measurement. Run `npm run seo:check` locally and `npm run seo:live` after a public release.
 
-For a temporary public preview, set `SOCIAL_PREVIEW_ORIGIN` to the tunnel’s HTTPS origin in `.env.production.local` and rebuild. This only changes social links, images and film URLs. Remove the override when the tunnel stops and rebuild before serving production. A new query string on a shared page, such as `?preview=studio`, can help refresh a cached card.
+The canonical origin defaults to `https://www.stavio.dev`. Page metadata, structured data, `/sitemap.xml` and the optional `/llms.txt` reading index share route data in `src/lib/seo.config.ts`.
 
-After deployment, verify the canonical host in Google Search Console and Bing Webmaster Tools, submit `https://www.stavio.dev/sitemap.xml` and inspect representative pages. Verification tags can be configured through the variables in `.env.example`. Check that hosting rules allow search crawlers to fetch the HTML, scripts, images and films.
+For a temporary public preview, set `SOCIAL_PREVIEW_ORIGIN` to the tunnel’s HTTPS origin in `.env.production.local` and rebuild. This only changes social links and image URLs. Remove the override when the tunnel stops and rebuild before serving production. A new query string on a shared page, such as `?preview=studio`, can help refresh a cached card.
+
+After deployment, verify the canonical host in Google Search Console and Bing Webmaster Tools, submit `https://www.stavio.dev/sitemap.xml` and inspect representative pages. Verification tags can be configured through the variables in `.env.example`. Check that hosting rules allow search crawlers to fetch the HTML, scripts and images.

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import type { FeaturedProject, IllustratedProject } from '@/constants'
-import { Label } from './Shared'
+import Link from 'next/link'
+import { Arrow } from './Shared'
 import Architecture from './Architecture'
 import TeachingSchedule from './demos/TeachingSchedule'
 import GymReport from './demos/GymReport'
@@ -30,49 +31,45 @@ const studies: Record<CaseStudy['slug'], Study> = {
   acelounge: {
     title: 'From table to till',
     View: AceLounge,
-    instruction:
-      'Edit table 08, send the ticket to the kitchen and take payment. Switch tables to follow other orders.',
+    instruction: 'Edit a table’s order, send it to the kitchen and take payment.',
   },
   divvy: {
     title: 'Split a weekend trip',
     View: Divvy,
-    instruction:
-      'Three friends shared three expenses. Change who paid for dinner, then settle the trip with the fewest transfers.',
+    instruction: 'Change who paid for dinner and see who owes whom.',
   },
   wave: {
     title: 'One story, two checks',
     View: Wave,
     instruction:
-      'Switch the voice or reported day. Compare the transcript with the bulletin. The clips and results are simulated.',
+      'Change the speaker or the date to test two independent verdicts. Simulated results.',
   },
   fuse: {
-    title: 'Would this payment clear?',
+    title: 'Review a payment',
     View: Fuse,
-    instruction:
-      'Choose a wallet payment, review a flagged purchase and see how spending changes the monthly plan. No money moves.',
+    instruction: 'Approve or decline a flagged purchase and check the wallet balance.',
   },
   gatecar: {
     title: 'Book a fleet vehicle',
     View: GateCar,
-    instruction:
-      'Choose a pickup time on the schedule. Try an overlapping reservation, then find a free car and take it through return.',
+    instruction: 'Pick a time, resolve any overlap and follow the car through return.',
   },
-  rings: { title: 'Anatomy of a booking', View: Architecture },
+  rings: { title: 'Book a class', View: Architecture },
   'two-connect': {
-    title: 'Seven stores in 3D',
+    title: 'Investigate a failed order',
     View: StoreReport,
     notes: [
       [
-        '49 towers',
-        'Each row represents a store and each column a day. Tower height shows the selected count relative to the busiest store and day for that metric.',
+        'Compare stores',
+        'Choose a store and day, then switch between orders, failures and pending orders. The selection stays in place.',
       ],
       [
         'Read the spike',
-        'Select Failed, then jump to the peak. Clay House accounts for 24 of the week’s 91 failures. The same store processed just 101 of the week’s 4,534 orders that day.',
+        'Before the retry, Clay House accounted for 24 of the week’s 91 failures. The same store processed just 101 of the week’s 4,534 orders that day.',
       ],
       [
-        'Switch language',
-        'The report keeps the same store and date in Arabic and English. The controls and timeline reverse direction while the 3D positions remain stable.',
+        'Check the invoice',
+        'A retry cannot fix a missing item. Check the mapping for LAMP-042 first, then export the full week to compare all seven stores.',
       ],
     ],
   },
@@ -95,7 +92,7 @@ const studies: Record<CaseStudy['slug'], Study> = {
     ],
   },
   'ee-institution': {
-    title: 'Reschedule a class',
+    title: 'Manage a teaching week',
     View: TeachingSchedule,
   },
   offerly: {
@@ -124,23 +121,56 @@ export default function Walkthrough({ item }: { item: CaseStudy }) {
     // The phone and CRM galleries have different heights. Align the anchor
     // only once the linked edition has rendered.
     const prefix = item.slug === 'rings' && gym ? '#gym-crm-' : '#'
-    const target = ['interface', 'notes'].find((name) => location.hash === prefix + name)
+    const target = ['interface', 'notes', 'screens'].find((name) => location.hash === prefix + name)
     if (!target) return
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(target)?.scrollIntoView({ behavior: 'instant' })
+    // Client navigation can insert the demo styles after the first layout.
+    // Keep the anchor aligned while they load, until the visitor takes over.
+    const controller = new AbortController()
+    const { signal } = controller
+    let frame = 0
+    const align = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        if (!signal.aborted && location.hash === prefix + target)
+          document.getElementById(target)?.scrollIntoView({ behavior: 'instant' })
+      })
+    }
+    document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]').forEach((sheet) => {
+      if (!sheet.sheet) sheet.addEventListener('load', align, { once: true, signal })
     })
-    return () => cancelAnimationFrame(frame)
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown'])
+      window.addEventListener(event, () => controller.abort(), { passive: true, signal })
+    align()
+    return () => {
+      controller.abort()
+      cancelAnimationFrame(frame)
+    }
   }, [gym, item.slug])
   const [run, setRun] = useState(0)
   const { title, View, notes, instruction }: Study =
     item.slug === 'rings' && gym
-      ? { title: 'Inside the gym CRM', View: GymReport }
+      ? { title: 'Clear the waitlist', View: GymReport }
       : studies[item.slug]
+  const prompt =
+    View === TeachingSchedule
+      ? 'Record attendance or move a lesson to an open slot.'
+      : View === StoreReport
+        ? 'Match the lamp to its NetSuite record and retry the invoice.'
+        : View === GymReport
+          ? 'Assign a larger studio to each overbooked class.'
+          : View === Architecture
+            ? 'Choose a class and extras within six demo credits.'
+            : null
   return (
     <section id="interface" className="block architecture" aria-label="Interactive demo">
       <div className="demo-head">
-        <Label code={instruction ? '01' : '02'}>Interactive demo</Label>
-        {(instruction || notes || View === TeachingSchedule || View === GymReport) && (
+        <Link
+          className="demo-overview"
+          href={item.slug === 'rings' && gym ? '#gym-crm-overview' : '#overview'}
+        >
+          <Arrow dir="top" /> {item.title} overview
+        </Link>
+        {(instruction || notes || prompt) && (
           <button className="restart" onClick={() => setRun(run + 1)} aria-label="Reset demo">
             <svg
               width="16"
@@ -162,6 +192,13 @@ export default function Walkthrough({ item }: { item: CaseStudy }) {
           {title}
           {!title.endsWith('?') && <i className="period" />}
         </h2>
+        {View === ShadeStudio && (
+          <p className="demo-cue">Portfolio concept · Photos stay on your device.</p>
+        )}
+        {prompt && <p className="demo-cue">{prompt}</p>}
+        {View === OfferMap && (
+          <p className="demo-cue">Choose a merchant and compare both cards on the same bill.</p>
+        )}
         {instruction ? (
           <>
             <p className="sim-intro">{instruction}</p>

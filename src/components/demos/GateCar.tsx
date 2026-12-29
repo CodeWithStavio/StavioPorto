@@ -16,21 +16,27 @@ export default function GateCar() {
   const selected = fleet[car]
   const inRange = (i: number) => i >= start && i < start + duration
   const conflict = selected.reserved.find(inRange)
-  const hasConflict = conflict !== undefined
-  const openSlot = times.slice(0, -duration).findIndex((_, slot) =>
-    selected.reserved.every((reserved) => reserved < slot || reserved >= slot + duration),
-  )
+  const late = start + duration >= times.length
+  const hasConflict = conflict !== undefined || late
+  const interval =
+    times[start] +
+    ':00 – ' +
+    (start + duration === 8 ? '00:00 tomorrow' : String(8 + (start + duration) * 2) + ':00')
+  const openSlot = times
+    .slice(0, -duration)
+    .findIndex((_, slot) =>
+      selected.reserved.every((reserved) => reserved < slot || reserved >= slot + duration),
+    )
   function pick(i: number, slot: number) {
     setStart(slot)
     setCar(i)
-    setDuration(Math.min(duration, 6 - slot))
   }
   return (
     <>
       <div className="dispatch-board">
         <div className="sim-line">
           <h3>Terminal 1</h3>
-          <span>Today</span>
+          <span aria-live="polite">{interval}</span>
         </div>
         <div className="slot-labels">
           {times.slice(0, -1).map((t) => (
@@ -63,11 +69,17 @@ export default function GateCar() {
             {i === car && hasConflict && (
               <div className="fleet-warning">
                 <div role="status">
-                  <b>Booking conflict</b>
-                  <p>Already booked from {times[conflict]}:00.</p>
+                  <b>{late ? 'Return by 20:00' : 'Booking conflict'}</b>
+                  <p>
+                    {late
+                      ? 'Choose an earlier pickup or a shorter rental.'
+                      : 'Already booked from ' + times[conflict!] + ':00.'}
+                  </p>
                 </div>
                 {openSlot >= 0 && (
-                  <button onClick={() => pick(car, openSlot)}>Use {times[openSlot]}:00 instead</button>
+                  <button onClick={() => pick(car, openSlot)}>
+                    Use {times[openSlot]}:00 instead
+                  </button>
                 )}
               </div>
             )}
@@ -83,14 +95,12 @@ export default function GateCar() {
         <small>
           Vehicle {selected.number} / {selected.model}
         </small>
-        <h3>
-          {times[start]}:00 – {times[start + duration]}:00
-        </h3>
+        <h3>{interval}</h3>
         <div className="sim-tabs" role="group" aria-label="Rental duration">
           {[1, 2, 3].map((d) => (
             <button
               key={d}
-              disabled={step > 0 || start + d > 6}
+              disabled={step > 0}
               aria-pressed={d === duration}
               onClick={() => setDuration(d)}
             >
@@ -98,20 +108,33 @@ export default function GateCar() {
             </button>
           ))}
         </div>
+        {hasConflict && (
+          <p role="status">
+            {late
+              ? 'This rental ends after the 20:00 closing time.'
+              : 'This rental overlaps another reservation.'}
+          </p>
+        )}
         {!hasConflict && (
           <div aria-live="polite">
             <b>{status[step]}</b>
             <p>
-              {[
-                'This car is free for the full rental. Reserve it for pickup at the terminal.',
-                'Vehicle held for pickup. Hand over the keys to start the rental.',
-                'Keys collected. The vehicle is out of the fleet until it returns.',
-                'Keys returned. The vehicle is back at Terminal 1.',
-              ][step]}
+              {
+                [
+                  'This car is free for the full rental. Reserve it for pickup at the terminal.',
+                  'Vehicle held for pickup. Hand over the keys to start the rental.',
+                  'Keys collected. The vehicle is out of the fleet until it returns.',
+                  'Keys returned. The vehicle is back at Terminal 1.',
+                ][step]
+              }
             </p>
           </div>
         )}
-        <button className="sim-action" disabled={hasConflict} onClick={() => setStep((step + 1) % 4)}>
+        <button
+          className="sim-action"
+          disabled={hasConflict}
+          onClick={() => setStep((step + 1) % 4)}
+        >
           {['Reserve car', 'Hand over keys', 'Return vehicle', 'New rental'][step]}
         </button>
       </div>

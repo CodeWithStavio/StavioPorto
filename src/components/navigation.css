@@ -1,0 +1,391 @@
+.mast {
+  --rim: color-mix(in srgb, var(--fg) 14%, transparent);
+  --shine: color-mix(in srgb, var(--fg) 8%, transparent);
+  --dock-width: clamp(832px, 64vw, 1024px);
+  --dock-inset: max(var(--edge) - 20px, (100% - var(--dock-width)) / 2 - 20px, 10px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Dim the strip of page visible around the glass on bright case studies. */
+.mast::before,
+.mast::after {
+  content: '';
+  position: absolute;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.mast::before {
+  inset: 0 0 -12px;
+  z-index: -2;
+  background: linear-gradient(color-mix(in srgb, var(--bg) 62%, transparent), transparent);
+}
+.mast::after {
+  inset: max(4px, (var(--bar) - 64px) / 2) var(--dock-inset);
+  z-index: -1;
+  border-radius: 15px;
+  background: linear-gradient(var(--shine), transparent) var(--bg);
+  box-shadow: inset 0 0 0 1px var(--rim), inset 0 2px var(--shine);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .mast::after {
+    background-color: color-mix(in srgb, var(--bg) 89%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+  }
+}
+.mast[data-scrolled]::before,
+.mast[data-scrolled]::after {
+  opacity: 1;
+}
+.mast[data-scrolled]::after {
+  pointer-events: auto;
+}
+
+.site-head {
+  container-type: inline-size;
+  height: var(--bar);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+}
+.site-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  pointer-events: auto;
+  border-radius: 8px;
+  transition: color 140ms ease-out, background-color 140ms ease-out;
+}
+.site-head a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.site-head .wordmark {
+  position: relative;
+  justify-self: start;
+  gap: 8px;
+  font-size: clamp(24px, 2vw, 34px);
+  font-weight: 770;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+.wordmark svg {
+  width: 1.04em;
+  height: 1em;
+  color: var(--mark);
+  overflow: visible;
+}
+/* Echo the three panes of the hero in the small mark. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .wordmark path {
+    transition: transform 260ms var(--ease), fill 180ms ease-out;
+  }
+  .wordmark:is(:hover, :focus-visible) path:first-child {
+    transform: translate(4px, -1px);
+    fill: var(--fg);
+  }
+  .wordmark:is(:hover, :focus-visible) path:nth-child(2) {
+    fill: var(--accent);
+  }
+  .wordmark:is(:hover, :focus-visible) path:last-child {
+    transform: translate(-3px, 1px);
+  }
+}
+
+.site-head nav {
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(var(--link-count), minmax(0, 1fr));
+  width: clamp(352px, 30vw, 480px);
+  font-size: clamp(15px, 1.14vw, 18px);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+/* The first grid cell sizes the marker. Only the marker moves on route changes. */
+.site-head nav:has([aria-current])::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 1px 0;
+  border-radius: 8px;
+  background:
+    linear-gradient(121deg, transparent 9%, var(--mark) 10% 90%, transparent 91%) center bottom / 20px 3px no-repeat,
+    radial-gradient(ellipse 52% 72% at 50% 108%, color-mix(in srgb, var(--mark) 36%, transparent), transparent);
+  transform: translateX(calc(var(--current) * 100%));
+  transition: transform 280ms var(--ease), background-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+.site-head nav a {
+  justify-content: center;
+  color: var(--copy);
+  font-weight: 530;
+}
+.site-head nav a[aria-current] {
+  color: var(--fg);
+  font-weight: 660;
+}
+.site-head nav a:focus-visible {
+  outline-offset: -2px;
+}
+
+.site-head .cv {
+  position: relative;
+  justify-self: end;
+  gap: 9px;
+  white-space: nowrap;
+  font-size: clamp(14px, 1.1vw, 18px);
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.cv-download {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 8px;
+  background: var(--shine);
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+.cv-short,
+.home-signature {
+  display: none;
+}
+.nav-portrait {
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 26%;
+  filter: grayscale(1);
+  opacity: 0;
+  transform: scale(0.75) translateY(6px);
+  transition: opacity 160ms ease-out, transform 260ms var(--ease);
+}
+.cv .nav-portrait {
+  position: absolute;
+  right: calc(100% + 10px);
+  width: 32px;
+  height: 32px;
+}
+.mast[data-pinned] .nav-portrait {
+  transform: none;
+  opacity: 1;
+}
+.cv-name {
+  position: relative;
+  transition: transform 220ms var(--ease);
+}
+.cv-caption {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 0;
+  font-size: 12px;
+  color: var(--copy);
+  font-weight: 450;
+  letter-spacing: 0;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+.mast[data-pinned] .cv-name,
+.cv:is(:hover, :focus-visible) .cv-name {
+  transform: translateY(-8px);
+}
+.mast[data-pinned] .cv-caption,
+.cv:is(:hover, :focus-visible) .cv-caption {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .site-head nav a:not([aria-current]):hover {
+    color: var(--fg);
+    background-color: var(--shine);
+  }
+  .cv:hover .cv-download {
+    color: var(--bg);
+    background-color: var(--fg);
+  }
+}
+.site-head a:active {
+  color: var(--accent);
+  background-color: var(--rim);
+}
+
+@media (min-width: 611px) {
+  .mast[data-scrolled] nav:has([aria-current])::after {
+    box-shadow: inset 0 0 0 1px var(--shine);
+    background-color: var(--shine);
+  }
+}
+
+/* Dock the ends around stationary links. Keep a threshold transition for
+   browsers without scroll timelines, and avoid moving the page's layout. */
+@media (min-width: 921px) {
+  .mast {
+    --open-inset: max(var(--edge) - 20px, (100% - var(--page-width)) / 2 - 20px);
+  }
+  .mast::after {
+    inset-inline: var(--open-inset);
+    transition: inset-inline 380ms var(--ease), opacity 180ms ease-out;
+  }
+  .mast[data-scrolled]::after {
+    inset-inline: var(--dock-inset);
+  }
+  .site-head .wordmark,
+  .site-head .cv {
+    --travel: max(0px, (100cqw - var(--dock-width)) / 2);
+    --offset: var(--travel);
+    transition: transform 380ms var(--ease), color 140ms ease-out;
+  }
+  .site-head .cv {
+    --offset: calc(-1 * var(--travel));
+  }
+  .mast[data-scrolled] :is(.wordmark, .cv) {
+    transform: translateX(var(--offset));
+  }
+}
+@keyframes dock-ends {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--offset)); }
+}
+@keyframes dock-glass {
+  from { opacity: 0; inset-inline: var(--open-inset); }
+  60% { opacity: 1; }
+  to { opacity: 1; inset-inline: var(--dock-inset); }
+}
+@supports (animation-timeline: scroll(root block)) and (animation-range: 0px 120px) {
+  @media (min-width: 921px) and (prefers-reduced-motion: no-preference) {
+    .site-head .wordmark,
+    .site-head .cv,
+    .mast::after {
+      transition: color 140ms ease-out;
+      animation: dock-ends linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px min(120px, 100%);
+    }
+    .mast::after {
+      animation-name: dock-glass;
+    }
+  }
+}
+
+@media (min-width: 611px) and (max-width: 920px) {
+  .site-head {
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    column-gap: 12px;
+  }
+  .site-head nav {
+    width: clamp(288px, 43vw, 336px);
+    justify-self: center;
+    font-size: 14px;
+  }
+  .site-head .cv {
+    margin-left: 40px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .cv .nav-portrait {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (max-width: 740px) {
+  .brand-name {
+    display: none;
+  }
+}
+
+/* One stable row. Keep moving artwork out of the backdrop filter on phones. */
+@media (max-width: 610px) {
+  :root {
+    --bar: 68px;
+  }
+  html {
+    scroll-padding-top: calc(var(--bar) + 8px);
+  }
+  .mast::after {
+    inset: 6px 8px;
+    background-color: color-mix(in srgb, var(--bg) 95%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .site-head {
+    grid-template-columns: 36px minmax(0, 1fr) 44px;
+    column-gap: 8px;
+  }
+  .site-head .wordmark {
+    /* Extend the touch target into the gutter, keeping the mark on the page grid. */
+    margin-left: -8px;
+    padding-left: 8px;
+    font-size: 22px;
+  }
+  .wordmark svg {
+    transition: opacity 160ms ease-out, transform 220ms var(--ease);
+  }
+  .mast[data-pinned] .wordmark svg {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.75);
+  }
+  .home-signature {
+    display: inline-flex;
+    position: absolute;
+    left: 6px;
+  }
+  .home-signature .nav-portrait {
+    width: 28px;
+    height: 28px;
+  }
+  .site-head nav {
+    width: 100%;
+    font-size: 14px;
+  }
+  .cv .nav-portrait,
+  .cv-name {
+    display: none;
+  }
+  .site-head .cv {
+    justify-content: center;
+    gap: 2px;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  .cv::before {
+    content: '';
+    position: absolute;
+    inset: 6px 0;
+    border-radius: 8px;
+    background: var(--shine);
+    box-shadow: inset 0 0 0 1px var(--shine);
+  }
+  .cv-short {
+    display: inline;
+  }
+  .site-head .cv-download {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+}
+@media (max-width: 374px) {
+  .site-head nav {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .mast::after {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--bg);
+  }
+}
+@media (forced-colors: active) {
+  .site-head nav a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}

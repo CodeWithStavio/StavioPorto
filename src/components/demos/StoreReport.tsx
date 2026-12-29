@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
-import type { landscape } from '@/lib/landscape'
+import { useRef, useState } from 'react'
+import {
+  FiAlertCircle,
+  FiArrowRight,
+  FiCheck,
+  FiDownload,
+  FiFileText,
+  FiRefreshCw,
+  FiShoppingBag,
+} from 'react-icons/fi'
+import './two-console.css'
 
 const stores = [
   'Noura Studio',
@@ -13,7 +21,7 @@ const stores = [
 ]
 const days = [18, 19, 20, 21, 22, 23, 24]
 // Sample store/day breakdown. Weekly totals match the portfolio's management report.
-const data = [
+const original = [
   [
     [90, 1, 0],
     [100, 1, 1],
@@ -79,14 +87,17 @@ const data = [
   ],
 ].flat()
 const metrics = ['Orders', 'Failed', 'Pending']
-const totals = metrics.map((_, k) => data.reduce((sum, row) => sum + row[k], 0))
-const peak = (metric: number) =>
+const incident = stores.indexOf('Clay House') * days.length + days.indexOf(21)
+const corrected = original.map(([orders, failed, pending], i) => [
+  orders,
+  i === incident ? failed - 1 : failed,
+  pending,
+])
+const peak = (data: number[][], metric: number) =>
   data.reduce((best, row, i) => (row[metric] > data[best][metric] ? i : best), 0)
 const format = (value: number) => value.toLocaleString('en-US')
-function download(ar: boolean) {
-  const header = ar
-    ? 'المتجر,التاريخ,الطلبات,ناجحة,فشلت,معلّقة'
-    : 'Store,Date,Orders,Succeeded,Failed,Pending'
+function download(data: number[][]) {
+  const header = 'Store,Date,Orders,Succeeded,Failed,Pending'
   const rows = data.map(([orders, failed, pending], i) =>
     [
       stores[Math.floor(i / 7)],
@@ -102,204 +113,300 @@ function download(ar: boolean) {
   })
   const link = document.createElement('a')
   link.href = URL.createObjectURL(csv)
-  link.download = 'two-connect-sample-' + (ar ? 'ar' : 'en') + '.csv'
+  link.download = 'two-connect-sample-en.csv'
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
-export default function StoreReport() {
-  const [ar, toggle] = useState(false)
-  const [metric, setMetric] = useState(1)
-  const [active, select] = useState(() => peak(1))
-  const [ready, setReady] = useState(false)
-  const reduce = useReducedMotion()
-  const host = useRef<HTMLDivElement>(null)
-  const chart = useRef<ReturnType<typeof landscape>>()
-  const row = Math.floor(active / 7),
-    day = active % 7
-  const labels = ar ? ['الطلبات', 'فشلت', 'معلّقة'] : metrics
-  const [orders, failed, pending] = data[active]
-  const selected = data[active][metric]
-  const store = stores[row]
-  const date = days[day] + (ar ? ' ديسمبر' : ' Dec')
-  useEffect(() => {
-    let gone = false
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        io.disconnect()
-        import('@/lib/landscape')
-          .then(({ landscape }) => {
-            if (gone) return
-            chart.current = landscape(host.current!, !!reduce, () => setReady(false), select)
-            setReady(true)
-          })
-          .catch(() => {
-            if (!gone) setReady(false)
-          })
-      },
-      { rootMargin: '200px' },
-    )
-    io.observe(host.current!)
-    return () => {
-      gone = true
-      io.disconnect()
-      chart.current?.dispose()
-      chart.current = undefined
-    }
-  }, [reduce])
-  useEffect(() => {
-    chart.current?.update(
-      data.map((cell) => cell[metric]),
-      active,
-      metric,
-    )
-  }, [metric, active, ready, reduce])
-  const weekly = days.reduce((sum, _, i) => sum + data[row * 7 + i][metric], 0)
-  const singular = ['order', 'failure', 'pending order'][metric]
-  const plural = ['orders', 'failures', 'pending orders'][metric]
-  const share = ((selected / totals[metric]) * 100).toFixed(1) + '%'
+function TwoMark() {
   return (
-    <div
-      className="workbench report"
-      dir={ar ? 'rtl' : 'ltr'}
-      lang={ar ? 'ar' : 'en'}
-      data-metric={metric}
-    >
-      <div className="stage data-stage">
-        <div className="report-head">
-          <span>{ar ? 'تقرير تجريبي · 18–24 ديسمبر' : 'Sample · 18–24 Dec'}</span>
-          <button lang={ar ? 'en' : 'ar'} onClick={() => toggle(!ar)}>
-            {ar ? 'English' : 'العربية'}
-          </button>
+    <svg aria-hidden="true" viewBox="0 0 64 64" className="two-mark">
+      <rect width="64" height="64" rx="16" fill="#1111d5" />
+      <circle cx="32" cy="32" r="24" fill="white" />
+      <path
+        fill="#1111d5"
+        d="M24.5 23C40 3 60 26 21.7 42.4C42 28 33 19 24.5 23M21.7 42.4Q34 45.5 42.3 40C42 47 32 50 21.7 42.4"
+      />
+    </svg>
+  )
+}
+
+const catalogue = [
+  { id: 'NS-204', name: 'Clay floor lamp', height: 142, finish: 'Sand' },
+  { id: 'NS-208', name: 'Clay table lamp', height: 42, finish: 'Sand' },
+  { id: 'NS-211', name: 'Clay table lamp', height: 42, finish: 'Onyx' },
+]
+const source = { sku: 'LAMP-042', height: 42, finish: 'Sand' }
+type Mapping =
+  | { phase: 'failed' | 'choosing' | 'synced' }
+  | { phase: 'linked' | 'mismatch'; item: (typeof catalogue)[number] }
+const systems = [
+  { label: 'Zid', step: 'Order received', Icon: FiShoppingBag },
+  { label: 'Two Connect', step: 'Order accepted', Icon: TwoMark },
+  { label: 'NetSuite', step: 'Invoice blocked', Icon: FiFileText },
+]
+
+function stepDetails(stage: number, mapping: Mapping) {
+  if (stage === 0)
+    return '15:13 · Zid sent one paid order from Clay House. The store SKU is LAMP-042.'
+  if (stage === 1)
+    return '15:13 · Two Connect queued the order and passed its SKU to NetSuite for invoicing.'
+  switch (mapping.phase) {
+    case 'failed':
+      return '15:14 · NetSuite couldn’t find LAMP-042 in its catalogue.'
+    case 'choosing':
+      return 'No matching item. Retry is blocked. Choose the matching size and finish.'
+    case 'mismatch':
+      return mapping.item.height !== source.height
+        ? 'Wrong size. The order needs a 42 cm lamp. Retry is blocked.'
+        : 'Wrong finish. The order needs Sand. Retry is blocked.'
+    case 'linked':
+      return (
+        'LAMP-042 linked to ' + mapping.item.id + '. Retry this invoice using the corrected item.'
+      )
+    case 'synced':
+      return 'Invoice synced. Clay House has 23 failures left on 21 Dec, down from 24.'
+  }
+}
+
+function Journey({ mapping, update }: { mapping: Mapping; update: (value: Mapping) => void }) {
+  const [stage, inspect] = useState(2)
+  const actions = useRef<HTMLDivElement>(null)
+  const { phase } = mapping
+  const synced = phase === 'synced'
+  const linked = phase === 'linked'
+  const choosing = phase === 'choosing' || phase === 'mismatch'
+  const status = synced ? 'Synced' : linked ? 'Ready to retry' : 'Failed'
+  function move(next: Mapping) {
+    update(next)
+    requestAnimationFrame(() => {
+      const panel = actions.current
+      if (!panel) return
+      panel.querySelector('button')?.focus({ preventScroll: true })
+      if (panel.getBoundingClientRect().bottom > window.innerHeight - 12)
+        panel.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    })
+  }
+  return (
+    <div className="two-journey">
+      <div className="two-title">
+        <div>
+          <span>Clay House · 21 Dec</span>
+          <h3>ZID-84932</h3>
         </div>
-        <div className="metric-switch">
-          {labels.map((label, i) => (
+        <strong className="two-status" data-phase={phase}>
+          {status}
+        </strong>
+      </div>
+      <div className="two-path" role="group" aria-label="Inspect processing steps">
+        {systems.map(({ label, Icon, step }, i) => {
+          const problem = i === 2 && !linked && !synced
+          return (
             <button
-              key={i}
-              aria-pressed={metric === i}
-              onClick={() => {
-                setMetric(i)
-                select(peak(i))
-              }}
+              key={label}
+              aria-pressed={stage === i}
+              onClick={() => inspect(i)}
+              data-state={problem ? 'failed' : i === 2 && linked ? 'ready' : 'ok'}
             >
-              {label}
-              <strong>{format(totals[i])}</strong>
+              <span>
+                <Icon aria-hidden="true" />
+                <i>
+                  {problem ? <FiAlertCircle /> : i === 2 && linked ? <FiRefreshCw /> : <FiCheck />}
+                </i>
+              </span>
+              <b>{label}</b>
+              <small>
+                {i === 2 && !problem ? (synced ? 'Invoice synced' : 'Item linked') : step}
+              </small>
             </button>
-          ))}
-        </div>
-        <div className="city" ref={host} aria-hidden="true">
-          <span className="tower-label" hidden={!ready}>
-            {selected}
+          )
+        })}
+      </div>
+      <div className="two-source">
+        <svg viewBox="0 0 56 56" aria-hidden="true">
+          <rect width="56" height="56" fill="#f4eee5" rx="8" />
+          <ellipse cx="28" cy="47" rx="17" ry="2" fill="#d4c6b5" />
+          <path d="M24 22h8v7c0 5 6 5 6 12q0 7-10 7t-10-7c0-7 6-7 6-12z" fill="#a46e4a" />
+          <path d="M24 23h4v6c0 6-6 7-6 12q0 4 3 6c-5 0-7-3-7-6 0-7 6-7 6-12z" fill="#c49068" />
+          <path fill="#d2b492" d="M17 9h22l5 17H12z" />
+          <path fill="#e1c6a8" d="M17 9h13v17H12z" />
+          <ellipse cx="28" cy="26" rx="16" ry="1.7" fill={synced ? '#ffedab' : '#b08b67'} />
+        </svg>
+        <div>
+          <b>Clay table lamp</b>
+          <span>
+            {source.sku} · {source.height} cm · {source.finish}
           </span>
-          {!ready && (
-            <div className="report-grid">
-              {data.map((cell, i) => (
-                <i
-                  key={i}
-                  style={{
-                    opacity:
-                      i === active ? 1 : 0.14 + (0.62 * cell[metric]) / data[peak(metric)][metric],
-                  }}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-        <div className="selection">
-          <bdi>{store}</bdi>
-          <span>{date}</span>
-          <b>
-            {selected} · {labels[metric]}
-          </b>
         </div>
       </div>
-      <div className="console">
-        <h3>{ar ? 'أداء المتاجر' : 'Store performance'}</h3>
-        <p>
-          {ready
-            ? ar
-              ? 'اسحب لتدوير الرسم، واضغط على عمود لعرض بيانات متجر في يوم محدّد.'
-              : 'Drag to rotate. Tap a tower to inspect one store on one day.'
-            : ar
-              ? 'حدّد المتجر واليوم لعرض التفاصيل.'
-              : 'Choose a store and day to inspect the numbers.'}
-        </p>
-        <p className="report-axes">
-          {ar ? 'الصفوف هي المتاجر · الأعمدة هي الأيام' : 'Rows are stores · Columns are days'}
-        </p>
-        <div className="report-filter">
-          <div className="store-picker">
-            <select
-              value={row}
-              aria-label={ar ? 'المتجر' : 'Store'}
-              onChange={(event) => select(+event.target.value * 7 + day)}
-            >
-              {stores.map((name, i) => (
-                <option value={i} key={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path
-                d="m3.5 6 4.5 4.5L12.5 6"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-          <button onClick={() => select(peak(metric))}>
-            {ar ? 'أعلى قيمة ↖' : 'Jump to peak ↗'}
+      <div className="two-resolution" ref={actions}>
+        <div role="status">{stepDetails(stage, mapping)}</div>
+        {stage !== 2 ? (
+          <button className="two-action" onClick={() => inspect(2)}>
+            Inspect invoice <FiArrowRight />
           </button>
-        </div>
-        <div className="day-strip" role="group" aria-label={ar ? 'ديسمبر' : 'December'}>
-          {days.map((dayNumber, i) => {
-            const count = data[row * 7 + i][metric]
-            const max = Math.max(...days.map((_, d) => data[row * 7 + d][metric]), 1)
-            return (
+        ) : choosing ? (
+          <div className="two-options" role="group" aria-label="NetSuite catalogue">
+            {catalogue.map((item) => (
               <button
-                key={i}
+                key={item.id}
                 aria-label={
-                  dayNumber + (ar ? ' ديسمبر' : ' Dec') + ' · ' + count + ' ' + labels[metric]
+                  'Link LAMP-042 to ' + item.name + ' · ' + item.height + ' cm · ' + item.finish
                 }
-                aria-pressed={day === i}
-                onClick={() => select(row * 7 + i)}
+                data-rejected={mapping.phase === 'mismatch' && mapping.item === item}
+                onClick={() => {
+                  if (item.height === source.height && item.finish === source.finish)
+                    move({ phase: 'linked', item })
+                  else update({ phase: 'mismatch', item })
+                }}
               >
-                <b>{count}</b>
-                <i style={{ transform: 'scaleY(' + Math.max(0.03, count / max) + ')' }} />
-                <span>{dayNumber}</span>
+                <span>{item.id}</span>
+                <b>
+                  {item.height} cm · {item.finish}
+                </b>
+                <FiArrowRight />
               </button>
-            )
-          })}
-        </div>
-        <div className="report-note" aria-live="polite">
-          <bdi>{store}</bdi> · {date}
-          <p>
-            {ar ? (
-              <>
-                من أصل {orders} طلبًا، نجح {orders - failed - pending} وفشل {failed} وبقي {pending}{' '}
-                معلّقًا. حصة هذا المتجر في هذا اليوم من إجمالي{' '}
-                {['الطلبات', 'الطلبات الفاشلة', 'الطلبات المعلّقة'][metric]} خلال الأسبوع هي{' '}
-                <bdi>{share}</bdi>.
-              </>
-            ) : (
-              <>
-                {orders - failed - pending} of {orders} orders synced, {failed} failed and {pending}{' '}
-                {pending === 1 ? 'is' : 'are'} pending. This day accounts for <strong>{share}</strong>{' '}
-                of the week’s {plural} across all stores.
-              </>
-            )}
-          </p>
-        </div>
-        <div className="report-download">
-          <span>
-            {ar
-              ? `${format(weekly)} ${['طلب', 'طلب فاشل', 'طلب معلّق'][metric]} هذا الأسبوع`
-              : `${format(weekly)} ${weekly === 1 ? singular : plural} this week`}
-          </span>
-          <button onClick={() => download(ar)}>{ar ? 'تصدير CSV' : 'Export CSV'} ↓</button>
+            ))}
+          </div>
+        ) : (
+          <button
+            className="two-action"
+            onClick={() => move({ phase: synced ? 'failed' : linked ? 'synced' : 'choosing' })}
+          >
+            {synced ? 'Replay investigation' : linked ? 'Retry invoice' : 'Check mapping'}
+            {synced || linked ? <FiRefreshCw /> : <FiArrowRight />}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default function StoreReport() {
+  const [metric, setMetric] = useState(1)
+  const [active, select] = useState(incident)
+  const [mapping, update] = useState<Mapping>({ phase: 'failed' })
+  const data = mapping.phase === 'synced' ? corrected : original
+  const totals = metrics.map((_, k) => data.reduce((sum, row) => sum + row[k], 0))
+  const [orders, failed, pending] = data[active]
+  const store = stores[Math.floor(active / 7)]
+  const date = days[active % 7] + ' Dec'
+  const share = ((data[active][metric] / totals[metric]) * 100).toFixed(1) + '%'
+  function navigateCell(event: React.KeyboardEvent<HTMLButtonElement>, i: number) {
+    const moves: Record<string, number> = {
+      ArrowUp: -7,
+      ArrowDown: 7,
+      ArrowLeft: -1,
+      ArrowRight: 1,
+    }
+    const delta = moves[event.key]
+    if (!delta) return
+    event.preventDefault()
+    const next = i + delta
+    if (
+      next < 0 ||
+      next >= data.length ||
+      (Math.abs(delta) === 1 && Math.floor(next / 7) !== Math.floor(i / 7))
+    )
+      return
+    event.currentTarget.closest('table')?.querySelectorAll('button')[next]?.focus()
+    select(next)
+  }
+  const high = peak(data, metric)
+  return (
+    <div className="report two-console">
+      <div className="two-header">
+        <TwoMark />
+        <strong>Two Connect</strong>
+        <span>Simulation</span>
+        <button onClick={() => download(data)}>
+          <FiDownload />
+          Export CSV
+        </button>
+      </div>
+      <div className="two-grid">
+        <Journey
+          mapping={mapping}
+          update={(value) => {
+            update(value)
+            select(incident)
+            setMetric(1)
+          }}
+        />
+        <div className="two-week">
+          <div className="two-week-head">
+            <strong>Across 7 stores</strong>
+            <span>18–24 Dec</span>
+          </div>
+          <div className="metric-switch">
+            {metrics.map((label, i) => (
+              <button key={i} aria-pressed={metric === i} onClick={() => setMetric(i)}>
+                {label}
+                <strong>{format(totals[i])}</strong>
+              </button>
+            ))}
+          </div>
+          <table className="store-matrix" aria-label="By store and day">
+            <thead>
+              <tr>
+                <th scope="col">Store</th>
+                {days.map((day) => (
+                  <th scope="col" key={day}>
+                    {day}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {stores.map((name, row) => (
+                <tr key={name}>
+                  <th scope="row">
+                    <bdi>{name}</bdi>
+                  </th>
+                  {days.map((day, column) => {
+                    const i = row * 7 + column
+                    const count = data[i][metric]
+                    return (
+                      <td key={day}>
+                        <button
+                          aria-label={
+                            name + ' · ' + day + ' Dec' + ' · ' + count + ' ' + metrics[metric]
+                          }
+                          tabIndex={active === i ? 0 : -1}
+                          onKeyDown={(e) => navigateCell(e, i)}
+                          aria-pressed={active === i}
+                          onClick={() => select(i)}
+                          style={{
+                            backgroundColor:
+                              'rgb(40 43 224 / ' +
+                              (0.03 + 0.25 * Math.sqrt(count / data[high][metric])) +
+                              ')',
+                          }}
+                        >
+                          {count}
+                        </button>
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="two-result report-note" aria-live="polite">
+            <div className="two-week-head">
+              <div className="selection">
+                {store} · {date}
+              </div>
+              {high !== active && (
+                <button onClick={() => select(high)}>Peak · {data[high][metric]}</button>
+              )}
+            </div>
+            <div>
+              {orders - failed - pending} synced · {failed} failed · {pending} pending
+            </div>
+            <div>
+              {share} of this week’s {['orders', 'failures', 'pending orders'][metric]}
+            </div>
+          </div>
         </div>
       </div>
     </div>

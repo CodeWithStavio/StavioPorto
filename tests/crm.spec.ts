@@ -5,6 +5,7 @@ for (const width of [320, 1280]) {
   test('Rings reconciles weekly sales and daily expenses at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/work/rings#gym-crm-interface')
+    await page.getByRole('button', { name: 'Profit and loss' }).click()
     const report = page.locator('.gym-stage')
     const value = report.locator('output')
     await expect(value).toHaveText('SAR 7,028.17')
@@ -29,6 +30,7 @@ for (const width of [320, 1280]) {
     await report.getByRole('button', { name: 'Show full week' }).click()
     await expect(value).toHaveText('SAR 579.00')
     await page.getByLabel('Reset demo').click()
+    await page.getByRole('button', { name: 'Profit and loss' }).click()
     await expect(value).toHaveText('SAR 7,028.17')
   })
 
@@ -40,78 +42,45 @@ for (const width of [320, 1280]) {
         HTMLCanvasElement.prototype.getContext = () => null
       })
       await page.goto('/work/ee-institution#interface')
-      const desk = page.locator('.school-stage')
+      await page.getByRole('button', { name: 'Reschedule a class' }).click()
+      const desk = page.locator('.school-stage:visible')
       const chooseDay = async (name: string) => {
         if (width < 700) await desk.getByRole('button', { name, exact: true }).click()
       }
       const confirm = desk.getByRole('button', { name: 'Confirm move' })
-      await expect(desk.locator('.ee-origin')).toContainText('Thu 24 Dec · 16:00')
-      await chooseDay('Wed 23')
-      await desk.getByRole('button', { name: /Wed 23 Dec · 16:00/ }).click()
-      await expect(desk.getByRole('status')).toContainText('Leo is teaching Business English')
+      await expect(desk.locator('.ee-origin')).toContainText('Sun 27 Dec · 14:00')
+      await chooseDay('Tue 29')
+      await desk.getByRole('button', { name: /Tue 29 Dec · 16:00/ }).click()
+      await expect(desk.getByRole('status')).toContainText('Michael is teaching Business English')
       await expect(confirm).toBeDisabled()
-      await desk.getByRole('button', { name: /Wed 23 Dec · 14:30/ }).click()
+      await desk.getByRole('button', { name: /Tue 29 Dec · 14:00/ }).click()
       await confirm.click()
-      await expect(desk.locator('.ee-origin')).toContainText('Wed 23 Dec · 14:30')
+      await expect(desk.locator('.ee-origin')).toContainText('Tue 29 Dec · 14:00')
       await expect(desk.getByRole('status')).toContainText('Schedule updated')
-      await chooseDay('Thu 24')
+      await chooseDay('Sun 27')
       await expect(
-        desk.getByRole('button', { name: 'Thu 24 Dec · 16:00, Available' }),
+        desk.getByRole('button', { name: 'Sun 27 Dec · 14:00, Available' }),
       ).toBeVisible()
       await desk.getByRole('button', { name: 'Undo move' }).click()
-      await expect(desk.locator('.ee-origin')).toContainText('Thu 24 Dec · 16:00')
+      await expect(desk.locator('.ee-origin')).toContainText('Sun 27 Dec · 14:00')
       await desk.getByRole('combobox').selectOption('1')
-      await expect(desk.locator('.ee-origin')).toContainText('Mon 21 Dec · 14:30')
-      await desk.getByRole('button', { name: /Mon 21 Dec · 13:00/ }).click()
+      await desk.getByRole('button', { name: 'Reschedule a class' }).click()
+      await expect(desk.locator('.ee-origin')).toContainText('Tue 29 Dec · 18:00')
+      await desk.getByRole('button', { name: /Tue 29 Dec · 14:00/ }).click()
       await confirm.click()
-      await expect(desk.locator('.ee-origin')).toContainText('Mon 21 Dec · 13:00')
+      await expect(desk.locator('.ee-origin')).toContainText('Tue 29 Dec · 14:00')
       await page.getByLabel('Reset demo').click()
-      await expect(desk.locator('.ee-origin')).toContainText('Thu 24 Dec · 16:00')
+      await page.getByRole('button', { name: 'Reschedule a class' }).click()
+      await expect(desk.locator('.ee-origin')).toContainText('Sun 27 Dec · 14:00')
     },
   )
 }
-
-test('landscape touch devices wait for an explicit play on each project and edition', async ({
-  browser,
-}) => {
-  const page = await browser.newPage({
-    viewport: { width: 932, height: 430 },
-    hasTouch: true,
-    reducedMotion: 'no-preference',
-  })
-  try {
-    await page.addInitScript(() => {
-      document.addEventListener(
-        'play',
-        () => {
-          document.body.dataset.played = 'yes'
-        },
-        true,
-      )
-    })
-    await page.goto('/work/rings')
-    const film = page.locator('.film')
-    for (const tab of ['Member app', 'Gym CRM']) {
-      await page.getByRole('button', { name: tab, exact: true }).tap()
-      await film.scrollIntoViewIfNeeded()
-      await expect(film.locator('source').first()).toBeAttached()
-      await expect(film.getByRole('button', { name: 'Play Rings preview' })).toBeVisible()
-      await expect(film.locator('video')).toHaveJSProperty('paused', true)
-      await expect(page.locator('body')).not.toHaveAttribute('data-played', 'yes')
-    }
-    await film.getByRole('button', { name: 'Play Rings preview' }).tap()
-    await expect(film.locator('video')).toHaveJSProperty('paused', false)
-    await expect(film.locator('video')).toHaveJSProperty('playsInline', true)
-    await expect(page.locator(':fullscreen')).toHaveCount(0)
-  } finally {
-    await page.close()
-  }
-})
 
 test('dragging the report across dates updates the statement and keeps the selected day', async ({
   page,
 }) => {
   await page.goto('/work/rings#gym-crm-interface')
+  await page.getByRole('button', { name: 'Profit and loss' }).click()
   const plot = page.locator('.pnl-days')
   await plot.scrollIntoViewIfNeeded()
   const b = (await plot.boundingBox())!

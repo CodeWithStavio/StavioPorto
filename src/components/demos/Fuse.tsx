@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const requests = [
   {
@@ -33,6 +33,14 @@ export default function Fuse() {
   const [choice, setChoice] = useState(1)
   const [history, setHistory] = useState<Payment[]>([])
   const [step, setStep] = useState<'choose' | 'review' | 'receipt'>('choose')
+  const pane = useRef<HTMLDivElement>(null)
+  const previous = useRef(step)
+  useEffect(() => {
+    if (previous.current === step) return
+    previous.current = step
+    pane.current?.querySelector('h3')?.focus({ preventScroll: true })
+    pane.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [step])
   const item = requests[choice]
   const spent = history.filter((p) => p.approved)
   const total = (items: Payment[]) => items.reduce((sum, p) => sum + p.amount, 0)
@@ -49,7 +57,7 @@ export default function Fuse() {
         <div className="debit">
           <div className="sim-line">
             <b>FUSE</b>
-            <span>•••• 2048</span>
+            <span>Wallet · 2048</span>
           </div>
           <small>Available balance</small>
           <strong aria-live="polite">{cash(balance)}</strong>
@@ -86,11 +94,12 @@ export default function Fuse() {
           ))}
         </div>
       </div>
-      <div className="payment-desk">
+      <div className="payment-desk" ref={pane}>
+        <div className="compact-balance">Available balance · {cash(balance)}</div>
         <div key={step} className="payment-view">
           {step === 'choose' ? (
             <>
-              <h3>Choose a payment</h3>
+              <h3 tabIndex={-1}>Choose a payment</h3>
               <div className="payment-picks">
                 {requests.map((p, i) => (
                   <button
@@ -123,7 +132,7 @@ export default function Fuse() {
           ) : step === 'review' ? (
             <>
               <small>Payment on hold · {item.method}</small>
-              <h3>
+              <h3 tabIndex={-1}>
                 {item.name} · {cash(item.amount)}
               </h3>
               <p>{item.reason}</p>
@@ -137,8 +146,10 @@ export default function Fuse() {
             </>
           ) : (
             <>
-              <small>Receipt / {String(history.length).padStart(3, '0')}</small>
-              <h3 role="status">{history[0].approved ? 'Payment complete' : 'Payment declined'}</h3>
+              <small>Decision / {String(history.length).padStart(3, '0')}</small>
+              <h3 tabIndex={-1} role="status">
+                {history[0].approved ? 'Payment complete' : 'Payment declined'}
+              </h3>
               <p>
                 {item.name} · {cash(item.amount)} via {item.method}
               </p>

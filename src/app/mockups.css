@@ -1,4 +1,4 @@
-/* The phone files include the original shell and status bar. */
+/* Each phone asset includes the Pro Max frame and status bar. */
 .iphone {
   width: 100%;
   height: 100%;
@@ -8,22 +8,20 @@
   grid-template-rows: minmax(0, 1fr);
 }
 .proof .iphone img {
-  filter: drop-shadow(0 6px 6px #0002);
-}
-.dark .proof .iphone img {
   filter: drop-shadow(0 0 1px #ffffff90) drop-shadow(0 5px 8px #0006);
 }
-.proof > div {
+.proof > :is(div, .macbook) {
   transition: transform 0.48s var(--ease);
 }
 @media (hover: hover) {
-  .thumbs button:hover .proof > div {
+  .thumbs button:hover .proof > :is(div, .macbook) {
     transform: translateY(-0.8%) scale(1.025);
   }
 }
 
 /* A front-facing 16:10 display. The camera, hinge and base stay outside the capture. */
 .macbook {
+  display: block;
   width: 100%;
   aspect-ratio: 1.75;
   position: relative;
@@ -80,11 +78,9 @@
   background: #f6f7fb;
 }
 .macbook[data-product='ee-institution'] .mac-display {
-  background: #172b3b;
-}
-.macbook[data-view='queue'] .mac-display {
   background: #f8f9fa;
 }
+
 .mac-base {
   position: absolute;
   inset: 95% 0 0;
@@ -207,26 +203,111 @@
   .case .thumbs.portrait button .arrow {
     display: block;
   }
-  .stage:not(.zoom) .macbook {
-    display: grid;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    place-items: center;
-    max-width: none;
-    height: 100%;
-    aspect-ratio: auto;
+}
+
+.mac-display img {
+  object-fit: contain;
+}
+.shelf-art:not([data-phone]) {
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.shelf-art > .macbook {
+  width: min(100%, 175cqh);
+  pointer-events: none;
+}
+.device-preview {
+  display: grid;
+  min-width: 0;
+  width: 100%;
+  gap: 15px;
+  justify-items: center;
+  cursor: zoom-in;
+}
+.device-art {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  filter: drop-shadow(0 15px 18px #0006);
+}
+.device-preview[data-phone] .device-art {
+  height: clamp(340px, min(54dvh, 38vw), 650px);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.listing-art {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1%;
+  margin-bottom: 15px;
+}
+.listing-art button {
+  cursor: zoom-in;
+}
+.listing-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .listing-art img {
+    transition: translate 0.3s var(--ease);
   }
-  .stage:not(.zoom) .macbook :is(.mac-lid, .mac-display) {
-    display: contents;
+  .listing-art button:is(:hover, :focus-visible) img {
+    translate: 0 -5px;
   }
-  .stage:not(.zoom) .macbook::before,
-  .stage:not(.zoom) .mac-lid::before,
-  .stage:not(.zoom) .mac-lid::after,
-  .stage:not(.zoom) .mac-base {
-    display: none;
+}
+.thumbs[data-listing] .proof {
+  aspect-ratio: 9 / 16;
+  padding: 0;
+}
+@media (min-width: 701px) {
+  .case .thumbs.portrait[data-listing] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .stage:not(.zoom) .mac-display .frame {
-    width: auto;
-    height: auto;
-    max-height: 100cqh;
+}
+.device-art > img {
+  grid-area: 1 / 1;
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  filter: drop-shadow(0 9px 12px #0009);
+}
+.device-art > img:first-child {
+  transform: translateX(-87%) rotate(-7deg) scale(0.82);
+}
+.device-art > img:nth-child(2) {
+  transform: translateX(87%) rotate(7deg) scale(0.82);
+}
+.enlarge {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  color: var(--copy);
+  font-size: clamp(14px, 1.06vw, 18px);
+}
+.enlarge .arrow {
+  color: var(--action-link);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .device-art > img,
+  .device-art .macbook {
+    transition: translate 0.35s var(--ease);
+  }
+  .device-preview:hover .device-art > img:first-child {
+    translate: -6% 0;
+  }
+  .device-preview:hover .device-art > img:nth-child(2) {
+    translate: 6% 0;
+  }
+  .device-preview:hover .device-art > img:last-child,
+  .device-preview:hover .macbook {
+    translate: 0 -5px;
+  }
+}
+@media (max-width: 860px) {
+  .device-preview[data-phone] .device-art {
+    height: min(61vw, 450px);
   }
 }

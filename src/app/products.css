@@ -1,0 +1,87 @@
+.product-art {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1.5;
+  background: #101010;
+  container-type: inline-size;
+}
+.product-art img.scene {
+  object-fit: cover;
+  transform: none;
+}
+.product-layer {
+  display: block;
+  position: absolute;
+  inset: 7% 55% 7% 10%;
+}
+.product-art .product-layer img {
+  object-fit: contain;
+  transform: none;
+}
+.product-art[data-product='head2toes'] {
+  background: #e8d8d1;
+}
+.product-art[data-product='head2toes'] .product-layer {
+  inset: 5%;
+}
+.product-art[data-product='offerly'] .product-layer {
+  inset: 7% 54% 7% 11%;
+}
+.product-art:is([data-product='two-connect'], [data-product='ee-institution']) .product-layer {
+  inset: auto auto 8% 6%;
+  width: 72%;
+  aspect-ratio: 1.75;
+  overflow: hidden;
+}
+.product-art[data-product='ee-institution'] .product-layer {
+
+  width: 65%;
+}
+.product-art[data-static] {
+  aspect-ratio: 16/9;
+}
+.product-art[data-static] .product-layer {
+  inset: 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product-art .scene {
+    transition: scale 0.7s var(--ease);
+  }
+  a:is(:hover, :focus-visible) .product-art .scene {
+    scale: 1.035;
+  }
+}
+/* Background positioning keeps the enlarged pixel directly under the pointer. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .detail-lens {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-size: 235% auto;
+    background-position: var(--x, 50%) var(--y, 50%);
+    clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  :is(.product-layer, .rings-dashboard):hover .detail-lens {
+    opacity: 1;
+    clip-path: circle(clamp(66px, 15cqw, 120px) at var(--x, 50%) var(--y, 50%));
+  }
+  :is(.product-layer, .rings-dashboard):has(.detail-lens):hover:after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    width: clamp(132px, 30cqw, 240px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px #9995,
+      0 6px 24px #10142a38;
+  }
+}

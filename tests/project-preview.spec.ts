@@ -6,7 +6,7 @@ test('all project previews fit at phone width and link to their own case and dem
 }) => {
   await page.setViewportSize({ width: 320, height: 720 })
   await page.goto('/work')
-  await page.getByRole('button', { name: 'Preview', exact: true }).click()
+  await page.getByRole('button', { name: 'Preview projects', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Project preview' })
   for (const project of projects) {
     await expect(dialog.getByRole('heading')).toHaveText(project.title)
@@ -28,7 +28,7 @@ test('all project previews fit at phone width and link to their own case and dem
       const base = '/assets/' + edition.folder
       await expect(dialog.getByRole('img', { name: title })).toHaveAttribute(
         'src',
-        base + (edition.portrait ? '/iphone/' : '/screens/') + id + '.webp',
+        base + (edition.portrait && !edition.storeListing ? '/iphone/' : '/screens/') + id + '.webp',
       )
       await expect(dialog.getByRole('link', { name: 'Full resolution' })).toHaveAttribute(
         'href',

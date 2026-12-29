@@ -1,0 +1,455 @@
+.report.two-console {
+  --blue: #1c1ad7;
+  --line: #dfe4ee;
+  --ink: #151e37;
+  --soft: #53607b;
+  --good: #02705c;
+  --bad: #b72046;
+  --pad: clamp(20px, 3cqw, 44px);
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(14px, 1.08vw, 17px);
+  letter-spacing: -0.012em;
+  line-height: 1.45;
+}
+.two-console button:hover:not(:disabled) {
+  text-decoration: none;
+}
+.two-console .two-header,
+.two-console .two-header button,
+.two-title,
+.two-week-head,
+.two-console .two-source,
+.two-console .two-action,
+.two-status {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.two-header {
+  border-bottom: 1px solid var(--line);
+  padding: 0.5em var(--pad);
+}
+.two-mark {
+  width: 1.8em;
+  height: 1.8em;
+}
+.two-header strong,
+.two-week-head strong {
+  font-size: 1.09em;
+  font-weight: 720;
+  letter-spacing: -0.025em;
+}
+.two-header span {
+  color: var(--soft);
+  border-left: 1px solid var(--line);
+  padding-left: 1em;
+  margin-left: 0.4em;
+  font-size: 0.92em;
+}
+.two-header button {
+  margin-left: auto;
+  font-size: 0.95em;
+}
+.two-console .two-header button:hover,
+.two-console .two-result button:hover {
+  text-decoration: underline;
+}
+.two-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+}
+.two-week,
+.two-journey {
+  padding: var(--pad);
+}
+.two-journey {
+  background: linear-gradient(165deg, #fafbff, #f3f5fc);
+  border-radius: 0 0 0 12px;
+  border-right: 1px solid var(--line);
+}
+.two-title,
+.two-week-head {
+  justify-content: space-between;
+}
+.two-title span,
+.two-week-head span {
+  color: var(--soft);
+  font-size: 0.92em;
+}
+.two-title h3 {
+  margin-top: 0.2em;
+  font-size: clamp(24px, 2.45cqw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.two-status {
+  font-size: 0.88em;
+  font-weight: 700;
+  color: var(--bad);
+}
+.two-status:before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0.25em color-mix(in srgb, currentColor 10%, transparent);
+}
+.two-status[data-phase='linked'] {
+  color: var(--blue);
+}
+.two-status[data-phase='synced'] {
+  color: var(--good);
+}
+.two-path {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: clamp(26px, 3cqw, 44px) -2% 1.7em;
+}
+.two-console .two-path button {
+  --accent: var(--good);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink);
+  position: relative;
+  padding: 4px 0;
+}
+.two-console .two-path button[data-state='failed'] {
+  --accent: var(--bad);
+}
+.two-console .two-path button[data-state='ready'] {
+  --accent: var(--blue);
+}
+.two-path button:not(:first-child):before {
+  content: '';
+  position: absolute;
+  top: calc(1.9em + 4px);
+  width: 100%;
+  right: 50%;
+  border-top: 2px solid color-mix(in srgb, var(--accent) 45%, white);
+}
+.two-path button[data-state='failed']:before {
+  border-top-style: dashed;
+}
+.two-path button span {
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+  border-radius: 26%;
+  width: 3.8em;
+  height: 3.8em;
+  background: white;
+  box-shadow:
+    0 3px 7px #18254a0a,
+    0 0 0 1px #dce0ee;
+  transition: transform 0.2s ease-out;
+}
+.two-path button:hover span {
+  transform: translateY(-2px);
+}
+.two-path button[aria-pressed='true'] span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.two-path button span > svg {
+  width: 1.8em;
+  height: 1.8em;
+  stroke-width: 1.7;
+}
+.two-path i {
+  display: grid;
+  position: absolute;
+  right: -0.4em;
+  bottom: -0.36em;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  background: var(--accent);
+  border-radius: 50%;
+  color: white;
+  box-shadow: 0 0 0 2px white;
+}
+.two-path i svg {
+  stroke-width: 2.6;
+  width: 0.92em;
+  height: 0.92em;
+}
+.two-path b {
+  font-size: 0.98em;
+  margin-top: 1.1em;
+  font-weight: 700;
+}
+.two-path small {
+  font-size: 0.84em;
+  color: var(--accent);
+  font-weight: 550;
+}
+.two-source {
+  border-block: 1px solid var(--line);
+  padding: 1em 0;
+}
+.two-source svg {
+  width: 3.5em;
+  height: 3.5em;
+}
+.two-source span {
+  display: block;
+  font-size: 0.92em;
+  color: var(--soft);
+  margin-top: 0.18em;
+}
+.two-resolution [role='status'] {
+  margin: 1em 0;
+  color: #3a4662;
+  line-height: 1.5;
+  max-width: 46ch;
+}
+.two-console .two-action {
+  background: var(--blue);
+  color: white;
+  font-size: 1em;
+  padding: 0.65em 1.2em;
+  border-radius: 7px;
+  justify-content: center;
+}
+.two-console .two-action:hover {
+  background: #0705ac;
+}
+.two-options {
+  display: grid;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.two-console .two-options button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1em;
+  padding: 0 1em;
+  text-align: left;
+  font-size: 0.94em;
+}
+.two-options button + button {
+  border-top: 1px solid var(--line);
+}
+.two-options span {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  font-weight: 500;
+  color: var(--soft);
+}
+.two-options button[data-rejected='true'] {
+  color: var(--bad);
+  background: #fff0f2;
+}
+.two-options button:hover {
+  background: #f0f2ff;
+}
+.two-week .metric-switch {
+  margin: 0.9em 0 0.8em;
+}
+.two-week .metric-switch button {
+  font-size: 0.92em;
+}
+.two-week .metric-switch button strong {
+  font-size: clamp(23px, 2.2cqw, 34px);
+}
+.two-week .store-matrix {
+  color: var(--ink);
+  font-size: 0.9em;
+  border-collapse: separate;
+}
+.two-week .store-matrix button {
+  min-height: clamp(30px, 2.65cqw, 40px);
+}
+.two-week .store-matrix button:hover {
+  outline: 1px solid var(--blue);
+}
+.two-week .two-result.report-note {
+  display: block;
+  margin-top: 1em;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 0.75em 0 0;
+  background: transparent;
+  color: var(--soft);
+  font-size: 0.92em;
+}
+.two-result .two-week-head {
+  min-height: 2.45em;
+}
+.two-result .two-week-head button {
+  min-height: 2.45em;
+}
+.two-console .two-week .selection {
+  font-size: 1.1em;
+  color: var(--ink);
+  gap: 0;
+}
+@container (max-width: 890px) {
+  .two-grid {
+    grid-template-columns: 1fr;
+  }
+  .two-journey {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .two-resolution [role='status'] {
+    max-width: 100%;
+  }
+  .two-week .store-matrix button {
+    min-height: 38px;
+  }
+}
+@container (max-width: 500px) {
+  .two-console .two-header {
+    padding: 3px 14px;
+  }
+  .two-console .two-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0 0.5em;
+    padding-block: 0.6em;
+  }
+  .two-header .two-mark {
+    grid-row: 1/3;
+  }
+  .two-header strong {
+    font-size: 0.98em;
+  }
+  .two-header span {
+    font-size: 0.8em;
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+  .two-header button {
+    grid-column: 3;
+    grid-row: 1/3;
+    font-size: 0.85em;
+  }
+  .two-journey,
+  .two-week {
+    padding: 18px 15px;
+  }
+  .two-path {
+    margin: 17px -8px 13px;
+  }
+  .two-path small {
+    font-size: 0.81em;
+  }
+  .two-path button span {
+    width: 3em;
+    height: 3em;
+  }
+  .two-path button:not(:first-child):before {
+    top: calc(1.5em + 4px);
+  }
+  .two-path button span > svg {
+    width: 1.55em;
+    height: 1.55em;
+  }
+  .two-path b {
+    font-size: 0.9em;
+  }
+  .two-source {
+    padding: 0.7em 0;
+  }
+  .two-source svg {
+    width: 3em;
+    height: 3em;
+  }
+  .two-console .two-action {
+    width: 100%;
+  }
+  .two-resolution [role='status'] {
+    margin: 0.85em 0;
+  }
+  .two-week .store-matrix {
+    font-size: 12px;
+    width: calc(100% + 12px);
+    margin: 0 -6px;
+  }
+  .two-week .metric-switch {
+    margin-inline: 0;
+  }
+  .two-title h3 {
+    font-size: 22px;
+  }
+}
+@container (max-width: 355px) {
+  .two-path small {
+    font-size: 0;
+  }
+  .two-path button small:after {
+    font-size: 11px;
+    content: 'Accepted';
+  }
+  .two-path button[data-state='failed'] small:after {
+    content: 'Failed';
+  }
+  .two-path button[data-state='ready'] small:after {
+    content: 'Ready';
+  }
+  .two-path button:last-child[data-state='ok'] small:after {
+    content: 'Synced';
+  }
+  .two-week .store-matrix th:first-child {
+    width: 21%;
+  }
+  .two-week .store-matrix {
+    font-size: 11px;
+  }
+  .two-status {
+    font-size: 0.8em;
+  }
+  .two-console .two-options button {
+    padding: 0 0.8em;
+    gap: 0.55em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .two-path button:last-child[data-state='ok']:after {
+    content: '';
+    position: absolute;
+    right: 150%;
+    top: calc(1.9em + 1px);
+    background: var(--good);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: two-trace 0.45s ease-out both;
+  }
+  @keyframes two-trace {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(10cqw);
+      opacity: 0;
+    }
+  }
+  .two-options {
+    animation: two-options-in 0.2s ease-out both;
+  }
+  @keyframes two-options-in {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.two-resolution {
+  scroll-margin-bottom: 16px;
+}

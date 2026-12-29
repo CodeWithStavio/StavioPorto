@@ -1,17 +1,3 @@
-.spatial-canvas,
-.still-screen {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-.spatial-canvas:not([data-live]),
-.still-screen:has(+ [data-live]) {
-  visibility: hidden;
-}
 .mini-deck {
   position: absolute;
   inset: 0 0 max(20px, 11%);
@@ -56,6 +42,9 @@
 .archive-bar .filters {
   flex: 1;
   border: 0;
+}
+.browser-object .tool-list {
+  justify-content: center;
 }
 .timeline p:has(+ .preview-launch) {
   margin-bottom: 6px;
@@ -552,44 +541,9 @@
 .mini-deck .object-print {
   padding: 0;
 }
-.polish-trio {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-}
-.polish-trio img {
-  grid-area: 1/1;
-  height: 76%;
-  width: auto;
-  min-height: 0;
-  position: absolute;
-  transform-origin: 50% 88%;
-  filter: drop-shadow(0 6px 6px #17020845);
-  transition: transform 0.54s cubic-bezier(0.22, 0.78, 0.26, 1);
-}
-.polish-trio img:nth-child(1) {
-  transform: translate(-49%, 0) rotate(-17deg);
-}
-.polish-trio img:nth-child(2) {
-  transform: translate(49%, 0) rotate(17deg);
-}
-.polish-trio img:nth-child(3) {
-  transform: translateY(-3%) scale(1.06);
-}
 @media (prefers-reduced-motion: no-preference) {
   .sculpture .mini-deck {
     animation: open-sample 0.38s var(--ease);
-  }
-  .sculpture:hover .polish-trio img:nth-child(1) {
-    transform: translate(-58%, 3%) rotate(-24deg);
-  }
-  .sculpture:hover .polish-trio img:nth-child(2) {
-    transform: translate(58%, 3%) rotate(24deg);
-  }
-  .sculpture:hover .polish-trio img:nth-child(3) {
-    transform: translateY(-9%) scale(1.08);
   }
 }
 @keyframes open-sample {
@@ -663,5 +617,31 @@
   }
   .browser-media .shelf-controls {
     margin-top: 0;
+  }
+}
+.preview-launch {
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--sub);
+}
+.archive-bar {
+  padding-block: 6px;
+}
+.preview-label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 860px) {
+  .preview-label span {
+    display: none;
+  }
+  .project-dial .advance-preview svg {
+    border: 1px solid var(--sub);
+    border-radius: 50%;
+    padding: 5px;
+    width: 28px;
+    height: 28px;
   }
 }

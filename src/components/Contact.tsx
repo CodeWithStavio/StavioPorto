@@ -1,24 +1,72 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { profile, socials } from '@/constants'
-import { Arrow, PageIntro } from './Shared'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { FiMail, FiUser, FiEdit3, FiCopy } from 'react-icons/fi'
+import SentMark from './SentMark'
+import SocialLinks from './SocialLinks'
+import { profile } from '@/constants'
+import { Arrow, WhatsAppLink } from './Shared'
 
-const topics = [
-  ['Project', 'What are you building, and where could I help?'],
-  ['Job offer', 'Tell me about the team, role and location.'],
-  ['AI internship', 'What problem is your team researching?'],
-  ['Other', 'What’s on your mind?'],
-]
+const hints = {
+  name: 'Enter your name.',
+  email: 'Enter a valid email address.',
+  message: 'Enter a message.',
+}
+type FieldName = keyof typeof hints
+type Field = HTMLInputElement | HTMLTextAreaElement
 
-export default function Contact() {
+export default function Contact({ canSend, telegram }: { canSend: boolean; telegram: boolean }) {
   const [copied, setCopied] = useState(false)
-  const [topic, setTopic] = useState(0)
+  const [status, setStatus] = useState('')
+  const [sending, setSending] = useState(false)
+  const [sentAt, setSentAt] = useState<number | null>(null)
+  const sent = sentAt !== null
+  const nameField = useRef<HTMLInputElement>(null)
+  const receipt = useRef<HTMLHeadingElement>(null)
+  const [failed, setFailed] = useState(false)
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({})
+  const [length, setLength] = useState(0)
+
+  function fieldProps(name: FieldName) {
+    const error = errors[name]
+    function validate(field: Field) {
+      const next = field.validity.valid ? undefined : hints[name]
+      if (next !== error) setErrors((previous) => ({ ...previous, [name]: next }))
+    }
+    return {
+      name,
+      readOnly: sending,
+      required: true,
+      'aria-invalid': error ? true : undefined,
+      'aria-describedby': error ? name + '-error' : undefined,
+      onInvalid: (event: FormEvent<Field>) => validate(event.currentTarget),
+      onInput: (event: FormEvent<Field>) => {
+        const field = event.currentTarget
+        if (name === 'message') {
+          field.setCustomValidity(field.value.trim() ? '' : hints.message)
+          setLength(field.value.length)
+        }
+        if (error) validate(field)
+      },
+    }
+  }
+  function errorHint(name: FieldName) {
+    return errors[name] && (
+      <span className="field-error" id={name + '-error'}>
+        {errors[name]}
+      </span>
+    )
+  }
+
   useEffect(() => {
     if (!copied) return
     const timer = window.setTimeout(() => setCopied(false), 2400)
     return () => window.clearTimeout(timer)
   }, [copied])
+
+  useEffect(() => {
+    if (sent) receipt.current?.focus()
+  }, [sent])
 
   async function copy() {
     try {
@@ -28,15 +76,82 @@ export default function Contact() {
       window.prompt('Copy my email address', profile.email)
     }
   }
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (sending || sent) return
+    const form = e.currentTarget
+    if (!form.checkValidity()) {
+      form.querySelector<Field>(':invalid')?.focus()
+      return
+    }
+    const data = new FormData(form)
+    const name = String(data.get('name')).trim()
+    const email = String(data.get('email')).trim()
+    const message = String(data.get('message')).trim()
+    const action = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')
+    const subject = 'Portfolio enquiry from ' + name
+    const body = [message, '', name, email].join('\n')
+    if (action === 'copy') {
+      try {
+        await navigator.clipboard.writeText([profile.email, subject, body].join('\n\n'))
+        setStatus('Draft copied')
+      } catch {
+        setStatus('Couldn’t copy. Select the message and copy it manually.')
+      }
+      return
+    }
+    if (!canSend || action === 'draft') {
+      const query = new URLSearchParams({ subject, body })
+      window.location.href =
+        'mailto:' + profile.email + '?' + query.toString().replace(/\+/g, '%20')
+      return
+    }
+
+    setSending(true)
+    setFailed(false)
+    setStatus('')
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, message, website: data.get('website') }),
+        signal: AbortSignal.timeout(32000),
+      })
+      if (response.ok && (await response.json()).sent === true) {
+        form.reset()
+        setLength(0)
+        setErrors({})
+        setSentAt(performance.now())
+      } else {
+        setFailed(true)
+        if (response.status === 429) {
+          setStatus('Too many attempts. Try again in 10 minutes or use your email app.')
+        } else if (response.status === 400) {
+          setStatus('Check your name, email address and message, then try again.')
+        } else {
+          setStatus('Couldn’t send your message. Try again or use your email app.')
+        }
+      }
+    } catch {
+      setFailed(true)
+      setStatus('Couldn’t confirm delivery. Your message is still here.')
+    } finally {
+      setSending(false)
+    }
+  }
+
   return (
     <div className="wrap contact-grid">
-      <div>
-        <PageIntro label="Contact" title="Let’s talk">
-          {profile.opportunities}
-        </PageIntro>
+      <div className="correspondence">
+        <h1>
+          Get in touch<span aria-hidden="true">.</span>
+        </h1>
+        <p>{profile.opportunities}</p>
         <div className="direct-email">
-          <a href={'mailto:' + profile.email}>{profile.email}</a>
-          <button className="circle" onClick={copy} aria-label="Copy email" title="Copy email">
+          <a href={'mailto:' + profile.email}>
+            {profile.email} <Arrow />
+          </a>
+          <button onClick={copy} aria-label="Copy email" title="Copy email">
             <svg
               width="20"
               height="20"
@@ -46,87 +161,124 @@ export default function Contact() {
               strokeWidth="1.6"
               aria-hidden="true"
             >
-              <path d={copied ? 'M4 13l5 5L20 6' : 'M8 8h12v13H8zM15 5V3H4v13h1'} />
+              <path d={copied ? 'M4 13l5 5L20 6' : 'M8 8h13v13H8zM15 5V3H3v12h2'} />
             </svg>
           </button>
           <span role="status">{copied && 'Copied'}</span>
         </div>
-        <div className="contact-links">
-          {socials.slice(0, 2).map(([name, href]) => (
-            <a key={name} href={href} target="_blank" rel="noreferrer">
-              {name} <Arrow />
-            </a>
-          ))}
-          <a href="/resume.pdf" download="Mustafa-Alhassny.pdf">
-            Résumé <Arrow dir="down" />
-          </a>
-        </div>
+        <WhatsAppLink />
       </div>
       <form
-        aria-label="Email draft"
-        onSubmit={(e) => {
-          e.preventDefault()
-          const data = new FormData(e.currentTarget)
-          const name = String(data.get('name')).trim()
-          const query = new URLSearchParams({
-            subject: topics[topic][0] + ' enquiry from ' + name,
-            body: String(data.get('message')).trim() + '\n\n' + name + '\n' + data.get('email'),
-          })
-          window.location.href =
-            'mailto:' + profile.email + '?' + query.toString().replace(/\+/g, '%20')
-        }}
+        method="post"
+        noValidate
+        aria-label="Contact form"
+        aria-busy={sending}
+        onInput={() => setStatus('')}
+        onSubmit={submit}
       >
-        <h2>Write a message</h2>
-        <div className="topics" role="group" aria-label="Message topic">
-          {topics.map(([name], i) => (
-            <button type="button" key={name} aria-pressed={i === topic} onClick={() => setTopic(i)}>
-              {name}
-            </button>
-          ))}
-        </div>
-        <div className="sender">
-          <label>
-            Your name
-            <input
-              name="name"
-              autoComplete="name"
-              placeholder="Full name"
-              required
-              maxLength={100}
-              pattern=".*\S.*"
-            />
-          </label>
-          <label>
-            Email address
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@company.com"
-              required
-            />
-          </label>
-        </div>
-        <label>
-          Message
-          <textarea
-            name="message"
-            rows={4}
-            maxLength={1200}
-            required
-            placeholder={topics[topic][1]}
-            onChange={(e) =>
-              e.target.setCustomValidity(e.target.value.trim() ? '' : 'Please enter a message.')
-            }
+        <div className="contact-fields" aria-hidden={sent || undefined}>
+          <h2>Write a message</h2>
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            className="contact-trap"
+            aria-hidden="true"
           />
-        </label>
-        <div className="send">
-          <button type="submit" className="primary">
-            Open email draft <Arrow />
-          </button>
-          <p>Review and send in your email app.</p>
+          <div className="sender">
+            <div className="contact-field">
+              <label htmlFor="contact-name">Your name</label>
+              <span className="field-surface">
+                <FiUser aria-hidden="true" />
+                <input
+                  {...fieldProps('name')}
+                  id="contact-name"
+                  ref={nameField}
+                  autoComplete="name"
+                  placeholder="Full name"
+                  maxLength={100}
+                  pattern=".*\S.*"
+                />
+              </span>
+              {errorHint('name')}
+            </div>
+            <div className="contact-field">
+              <label htmlFor="contact-email">Email address</label>
+              <span className="field-surface">
+                <FiMail aria-hidden="true" />
+                <input
+                  {...fieldProps('email')}
+                  id="contact-email"
+                  maxLength={254}
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  pattern=".+@.+\..+"
+                />
+              </span>
+              {errorHint('email')}
+            </div>
+          </div>
+          <div className="contact-field">
+            <div className="message-label">
+              <label htmlFor="contact-message">Message</label>
+              <span aria-hidden="true">{length} / 1200</span>
+            </div>
+            <span className="field-surface">
+              <FiEdit3 aria-hidden="true" />
+              <textarea
+                {...fieldProps('message')}
+                id="contact-message"
+                rows={3}
+                maxLength={1200}
+                placeholder="What would you like to discuss?"
+              />
+            </span>
+            {errorHint('message')}
+          </div>
+          <div className="send">
+            <button type="submit" className="primary" disabled={sending}>
+              {sending ? 'Sending…' : canSend ? 'Send message' : 'Open email draft'}
+              <Arrow dir={canSend ? 'right' : 'up'} />
+            </button>
+            {failed && (
+              <button type="submit" className="copy-draft" value="draft">
+                Open email draft
+              </button>
+            )}
+            <button type="submit" className="copy-draft" value="copy" disabled={sending}>
+              <FiCopy aria-hidden="true" /> Copy draft
+            </button>
+            <p role="status">{status}</p>
+          </div>
+          {canSend && telegram && (
+            <p className="delivery-note">
+              I receive your name, email and message by email and in my private Telegram chat.
+            </p>
+          )}
         </div>
+        {(sending || sent) && (
+          <div className="sent-receipt" aria-hidden={!sent || undefined}>
+            <SentMark sentAt={sentAt} />
+            <h2 ref={receipt} tabIndex={-1}>
+              Message sent<span aria-hidden="true">.</span>
+            </h2>
+            <p>Thank you for getting in touch.</p>
+            <button
+              type="button"
+              className="copy-draft"
+              onClick={() => {
+                setSentAt(null)
+                requestAnimationFrame(() => nameField.current?.focus())
+              }}
+            >
+              Write another message <Arrow dir="right" />
+            </button>
+          </div>
+        )}
       </form>
+      <SocialLinks />
     </div>
   )
 }

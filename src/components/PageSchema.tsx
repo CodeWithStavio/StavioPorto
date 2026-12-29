@@ -1,19 +1,26 @@
 import { expertise, profile, socials } from '@/constants'
-import { absolute, home, projectImages, projectPage, type PageInfo } from '@/lib/seo.config'
+import { absolute, about, home, pageImages, projectPage, type PageInfo } from '@/lib/seo.config'
 
 const person = {
   '@type': 'Person',
   '@id': absolute('/#person'),
   name: profile.name,
-  alternateName: 'Stavio',
-  url: absolute('/about'),
+  alternateName: home.name,
+  url: absolute(about.path),
+  image: absolute(profile.portrait),
+  mainEntityOfPage: { '@id': absolute(about.path) + '#webpage' },
   email: profile.email,
   jobTitle: profile.title,
   description: profile.bio,
-  worksFor: { '@type': 'Organization', name: 'Brand in Mark Agency' },
   sameAs: socials.map((s) => s[1]),
-  knowsAbout: expertise.map((topic) => topic.name),
-  knowsLanguage: ['Arabic', 'English'],
+  knowsAbout: [
+    ...expertise.map((topic) => topic.name),
+    'React Native',
+    'Expo',
+    'React',
+    'NestJS',
+    'PyTorch',
+  ],
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Arab International University' },
 }
 const author = { '@id': person['@id'] }
@@ -28,8 +35,15 @@ const site = {
 }
 
 export default function PageSchema({ page }: { page: PageInfo }) {
-  const { path, name, title, description, items, project, parent, film } = page
+  const { path, name, title, description, items, project, parent } = page
   const url = absolute(path)
+  const images = pageImages(page).map(({ path, caption }) => ({
+    '@type': 'ImageObject',
+    '@id': absolute(path) + '#image',
+    contentUrl: absolute(path),
+    url: absolute(path),
+    caption,
+  }))
   const breadcrumb =
     path === '/'
       ? undefined
@@ -47,56 +61,37 @@ export default function PageSchema({ page }: { page: PageInfo }) {
             item: absolute(p.path),
           })),
         }
-  // Only include publication metadata after the films are actually published.
-  const release = process.env.FILMS_PUBLISHED_AT
-  const published =
-    release && Number.isFinite(Date.parse(release)) && Date.parse(release) <= Date.now()
-      ? new Date(release).toISOString()
-      : undefined
-  const mainEntity = film
+  const mainEntity = project
     ? {
-        '@type': published ? 'VideoObject' : 'MediaObject',
-        '@id': url + '#film',
-        name,
+        '@type': 'CreativeWork',
+        '@id': url + '#case-study',
+        name: name + ' — ' + project.subject,
         description,
-        author,
         url,
-        thumbnailUrl: absolute(film.base + 'still.webp'),
-        contentUrl: absolute(film.base + 'film.mp4'),
-        encodingFormat: 'video/mp4',
-        duration: 'PT12S',
-        uploadDate: published,
-        isPartOf: { '@id': absolute(parent!.path) + '#case-study' },
+        author,
+        mainEntityOfPage: { '@id': url + '#webpage' },
+        about: { '@type': 'Thing', name, description: project.subject },
+        keywords: project.tools,
+        inLanguage: 'en',
+        image: images,
       }
-    : project
+    : items
       ? {
-          '@type': 'CreativeWork',
-          '@id': url + '#case-study',
-          name,
-          description,
-          url,
-          author,
-          about: { '@type': 'Thing', name: project.field },
-          keywords: project.tools,
-          inLanguage: 'en',
-          image: projectImages(project).map(({ path, caption }) => ({
-            '@type': 'ImageObject',
-            contentUrl: absolute(path),
-            caption,
-          })),
-        }
-      : items
-        ? {
-            '@type': 'ItemList',
-            numberOfItems: items.length,
-            itemListElement: items.map((p, i) => ({
+          '@type': 'ItemList',
+          name: path === home.path ? 'Selected work' : name,
+          numberOfItems: items.length,
+          itemListElement: items.map((p, i) => {
+            const caseUrl = absolute(projectPage(p).path)
+            return {
               '@type': 'ListItem',
               position: i + 1,
               name: p.title,
-              url: absolute(projectPage(p).path),
-            })),
-          }
-        : author
+              url: caseUrl,
+              item: { '@id': caseUrl + '#case-study' },
+            }
+          }),
+        }
+      : author
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -108,10 +103,13 @@ export default function PageSchema({ page }: { page: PageInfo }) {
         url,
         name: title,
         description,
+        dateModified: page.revised,
         inLanguage: 'en',
         isPartOf: { '@id': site['@id'] },
         author,
         breadcrumb,
+        primaryImageOfPage: images[0],
+        about: path === home.path ? author : undefined,
         mainEntity,
       },
     ],

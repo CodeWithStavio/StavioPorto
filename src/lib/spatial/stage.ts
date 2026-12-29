@@ -71,7 +71,8 @@ export function mount(
       scene.traverse((obj) => {
         if (obj instanceof T.Mesh || obj instanceof T.Line || obj instanceof T.Points) {
           geometries.add(obj.geometry)
-          materials.add(obj.material)
+          for (const material of Array.isArray(obj.material) ? obj.material : [obj.material])
+            materials.add(material)
           if (obj instanceof T.InstancedMesh) obj.dispose()
         }
       })

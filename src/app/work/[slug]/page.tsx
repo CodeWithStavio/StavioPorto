@@ -1,11 +1,14 @@
+import './case-study.css'
+import ToolList from '@/components/ToolList'
+import ProductArt from '@/components/ProductArt'
+import { projectPalette } from '@/lib/project-colors'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import FilmPreview from '@/components/FilmPreview'
 import { expertise, featured, projects } from '@/constants'
 import Walkthrough from '@/components/Walkthrough'
 import Gallery from '@/components/Gallery'
 import { CaseLinks } from '@/components/RingsEdition'
-import { Arrow, Label } from '@/components/Shared'
+import { Arrow } from '@/components/Shared'
 import PageSchema from '@/components/PageSchema'
 import { metadataFor, projectPage } from '@/lib/seo.config'
 type Props = { params: { slug: string } }
@@ -22,20 +25,50 @@ export default function ProjectPage({ params: { slug } }: Props) {
   const index = projects.findIndex((p) => p.slug === slug)
   const project = projects[index]
   if (!project) notFound()
+  const [role, dates] = project.role.split(' · ')
   const gallery = featured.find((p) => p.slug === slug)
+  const guided = slug === 'rings' || slug === 'ee-institution' || slug === 'two-connect'
   const next = projects[(index + 1) % projects.length]
-  const topic = expertise.find((e) => e.work.includes(slug))
+  const topic = expertise.find((e) => e.examples.some((example) => example.slug === slug))
   return (
-    <article className="wrap">
+    <article
+      className="wrap case-file"
+      id="overview"
+      data-guided={guided || undefined}
+      style={projectPalette(slug) as React.CSSProperties}
+    >
+      {slug === 'rings' && (
+        <div id="gym-crm">
+          <div id="gym-crm-overview" tabIndex={-1} />
+        </div>
+      )}
       <PageSchema page={projectPage(project)} />
       <div className="case-nav">
         <Link href="/work" className="back">
           <Arrow dir="left" /> All projects
         </Link>
-        <CaseLinks rings={slug === 'rings'} />
+        <CaseLinks rings={slug === 'rings'} screens={!!gallery} />
       </div>
+      {!guided && (
+        <header className="case-mast">
+          <div>
+            <span className="micro">
+              Project {String(index + 1).padStart(2, '0')} / {projects.length}
+            </span>
+            <h1>{project.title}</h1>
+          </div>
+          <p>{project.subject}</p>
+        </header>
+      )}
       {gallery ? (
-        <Gallery project={gallery} />
+        <Gallery project={gallery} guided={guided}>
+          {guided && (
+            <>
+              {slug === 'rings' && <div id="gym-crm-interface" />}
+              <Walkthrough item={project} />
+            </>
+          )}
+        </Gallery>
       ) : (
         <section className="gallery case illustrated-case">
           <div className="showcase">
@@ -43,10 +76,10 @@ export default function ProjectPage({ params: { slug } }: Props) {
               <span className="micro">
                 {project.field} · {project.role}
               </span>
-              <h1 className={'title title-' + slug}>{project.title}</h1>
+
               <p>{project.summary}</p>
             </div>
-            <FilmPreview title={project.title} folder={project.slug} />
+            <ProductArt project={project} alt={project.imageAlt} priority />
           </div>
         </section>
       )}
@@ -67,24 +100,14 @@ export default function ProjectPage({ params: { slug } }: Props) {
           ))}
         </noscript>
       )}
-      {!gallery && <Walkthrough item={project} />}
+      {!guided && <Walkthrough item={project} />}
       {slug === 'rings' && <div id="gym-crm-notes" />}
       <div className="block essay" id="notes">
-        <aside>
-          <Label code={gallery ? '01' : '02'}>My role</Label>
-          <p>{project.role}</p>
-          <ul>
-            {project.tools.map((tool) => (
-              <li key={tool}>{tool}</li>
-            ))}
-          </ul>
+        <aside aria-label="My role">
+          <h2 className="role-title">{role}</h2>
+          {dates && <span className="role-dates">{dates}</span>}
+          <ToolList tools={project.tools} />
           <div className="case-resources">
-            {project.editions?.map((edition) => (
-              <Link key={edition.folder} className="line" href={'/films/' + edition.folder}>
-                {project.editions?.length === 1 ? 'Watch film' : edition.name + ' film'}{' '}
-                <Arrow dir="right" />
-              </Link>
-            ))}
             {topic && (
               <Link className="line" href={'/expertise/' + topic.slug}>
                 {topic.name} <Arrow dir="right" />
@@ -98,7 +121,7 @@ export default function ProjectPage({ params: { slug } }: Props) {
           </div>
         </aside>
         <div>
-          {gallery && <h2>{project.summary}</h2>}
+          <h2>What I built</h2>
           {project.story.map(([heading, text]) => (
             <section key={heading}>
               <h3>{heading}</h3>
@@ -107,15 +130,17 @@ export default function ProjectPage({ params: { slug } }: Props) {
           ))}
         </div>
       </div>
-      {slug === 'rings' && <div id="gym-crm-interface" />}
-      {gallery && <Walkthrough item={gallery} />}
+
       <div className="block next">
-        <Label code="→">Next project</Label>
-        <h2>
-          <Link href={'/work/' + next.slug}>
-            {next.title} <Arrow dir="right" />
-          </Link>
-        </h2>
+        <Link href={'/work/' + next.slug}>
+          <ProductArt project={next} />
+          <div>
+            <span className="micro">Next project</span>
+            <h2>{next.title}</h2>
+            <p>{next.subject}</p>
+          </div>
+          <Arrow dir="right" />
+        </Link>
       </div>
     </article>
   )

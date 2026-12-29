@@ -59,7 +59,7 @@ export default function OfferMap() {
   const [radius, setRadius] = useState(800)
   const [selected, select] = useState(deals[1])
   const nearby = deals.filter((d) => d.meters <= radius && d.rates[card])
-  const active = nearby.includes(selected) ? selected : nearby[0]
+  const active = selected.meters <= radius ? selected : nearby[0]
   const nearest = deals.find((d) => d.rates[card])!
   const alternate = 1 - card
   const rate = active?.rates[card]
@@ -102,7 +102,6 @@ export default function OfferMap() {
           {cards.map((name, i) => (
             <button key={name} onClick={() => selectCard(i)} aria-pressed={i === card}>
               <strong>{name}</strong>
-              <i aria-hidden="true" />
               <span>•••• {i ? '2208' : '1024'}</span>
             </button>
           ))}
@@ -111,9 +110,12 @@ export default function OfferMap() {
           {active ? (
             <>
               <div className="offer-price">
-                <strong>{active.shop} · {rate}% off</strong>
+                <strong>
+                  {active.shop} · {rate ? rate + '% off' : 'No offer'}
+                </strong>
                 <span>
-                  <del>{pounds(active.bill)}</del> <b>{pounds(active.bill * (1 - rate / 100))}</b>
+                  {rate > 0 && <del>{pounds(active.bill)}</del>}{' '}
+                  <b>{pounds(active.bill * (1 - rate / 100))}</b>
                 </span>
               </div>
               {difference > 0 ? (
@@ -134,7 +136,7 @@ export default function OfferMap() {
           )}
         </div>
         <label className="distance">
-          Search radius <output>{radius} m</output>
+          Search radius <span aria-hidden="true">{radius} m</span>
           <input
             type="range"
             min="100"
@@ -142,15 +144,21 @@ export default function OfferMap() {
             step="50"
             value={radius}
             aria-valuetext={radius + ' metres'}
-            onChange={(e) => setRadius(+e.target.value)}
+            onChange={(e) => {
+              const next = +e.target.value
+              if (selected.meters > next) select(nearest)
+              setRadius(next)
+            }}
           />
         </label>
-        {active ? (
+        {nearby.length ? (
           <div className="pick-list">
             {nearby.map((d) => (
               <button key={d.name} aria-pressed={d === active} onClick={() => select(d)}>
-                <span>{d.name}</span>
-                <small>{d.meters} m</small>
+                <span>{d.shop}</span>
+                <small>
+                  {d.name} · {d.meters} m
+                </small>
                 <b>{d.rates[card]}% off</b>
               </button>
             ))}
@@ -163,7 +171,10 @@ export default function OfferMap() {
             </p>
             <button
               className="commit"
-              onClick={() => setRadius(Math.ceil(nearest.meters / 50) * 50)}
+              onClick={() => {
+                select(nearest)
+                setRadius(Math.ceil(nearest.meters / 50) * 50)
+              }}
             >
               Include nearest offer
             </button>

@@ -1,5 +1,6 @@
 body {
   isolation: isolate;
+  position: relative;
 }
 .backdrop {
   position: fixed;
@@ -14,10 +15,10 @@ body {
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 0.55s ease;
+  transition: none;
 }
 .backdrop canvas[data-live] {
-  opacity: 0.72;
+  opacity: 0.36;
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active), print {
   .backdrop {
@@ -35,4 +36,88 @@ body {
   z-index: -1;
   background: radial-gradient(ellipse at 38% 60%, var(--bg) 8%, transparent 72%);
   pointer-events: none;
+}
+
+@media screen and (forced-colors: none) {
+  /* Keep the glass at the page edges. Only the ambient canvas stays fixed. */
+  .page-glass {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .page-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: clamp(260px, 35vw, 540px);
+    background: url('/assets/glass-wide.webp') center 8% / max(100%, 950px) 220% no-repeat;
+    transform: scaleX(-1);
+    mask-image: linear-gradient(#0002, #0001 30%, transparent 92%);
+  }
+  .page-glass[data-page='work']::before {
+    background-color: var(--glass-color);
+    background-blend-mode: luminosity;
+    mask-image: linear-gradient(#0004, #0003 25%, transparent 95%);
+  }
+  .page-glass[data-page='work']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(260px, 30vw, 480px);
+    background-color: var(--glass-color);
+    mask-image: radial-gradient(ellipse 65% 90% at 88% 102%, #0003, transparent);
+  }
+  .page-glass[data-page='contact']::before {
+    height: min(100%, 100svh);
+    background-size: max(100%, 950px) 126%;
+    mask-image: linear-gradient(#0003, #0002 36%, transparent 90%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .page-glass[data-page='work']::before,
+    .page-glass[data-page='work']::after {
+      transition: background-color 340ms ease-out;
+    }
+  }
+
+  /* Same position and scale as the shader for the first paint and reduced motion. */
+  body:has(.opening):not(:has(.backdrop canvas[data-live]))::before {
+    --extent: min(46.5vw, 80dvh, 780px);
+    --centre-x: calc(50vw + min(23vw, 384px));
+    --centre-y: 51dvh;
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100dvh;
+    background: url('/assets/glass-stavio.webp')
+      left calc(var(--centre-x) - 0.85 * var(--extent))
+      top calc(var(--centre-y) - 0.85 * var(--extent)) / calc(1.7 * var(--extent)) auto no-repeat;
+    pointer-events: none;
+    z-index: -1;
+  }
+  @media (max-aspect-ratio: 17/20), (max-width: 559px) and (min-height: 511px) {
+    body:has(.opening):not(:has(.backdrop canvas[data-live]))::before {
+      --extent: min(74vw, 40.5dvh, 63dvh - 193px);
+      --centre-x: 48.5vw;
+      --centre-y: max(30dvh, 19dvh + 80px);
+    }
+  }
+}
+
+/* On phones the glass scrolls with the hero. The project tint only needs
+   a gradient, so Safari never resizes a WebGL surface under the toolbar. */
+@media (max-width: 700px), (max-height: 510px) and (hover: none) {
+  body:has(.opening):not(:has(.backdrop canvas[data-live]))::before,
+  body:has(.opening) .backdrop canvas {
+    display: none;
+  }
+  body:has(.opening) .backdrop {
+    height: 100lvh;
+    color: transparent;
+    background:
+      radial-gradient(ellipse 42% 34% at 92% 8%, currentColor, transparent),
+      radial-gradient(ellipse 32% 28% at 3% 86%, currentColor, transparent);
+    opacity: 0.19;
+    transition: color 250ms ease-out;
+  }
 }

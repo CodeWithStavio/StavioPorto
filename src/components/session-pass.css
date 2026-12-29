@@ -1,0 +1,326 @@
+.booking-lab {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  color: white;
+  border: 1px solid #2e2e32;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #101012;
+  font-variant-numeric: tabular-nums;
+}
+.pass-desk {
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  perspective: 1200px;
+  padding: 46px 0;
+  background: radial-gradient(
+    ellipse at 46% 45%,
+    #a12623 0%,
+    #541617 34%,
+    #210d10 64%,
+    #100b0c 95%
+  );
+}
+.member-pass {
+  width: min(72cqw, 428px);
+  font-size: min(3cqw, 18px);
+  transform: rotateY(var(--yaw, -6deg)) rotateX(var(--pitch, 4deg)) rotateZ(-5deg);
+  transition: transform 0.3s ease-out;
+  filter: drop-shadow(0 24px 20px #08020080);
+}
+.member-pass[data-session='1'] {
+  transform: rotateY(var(--yaw, 4deg)) rotateX(var(--pitch, 4deg)) rotateZ(4deg);
+}
+.member-pass[data-issued='true'] {
+  transform: rotateY(var(--yaw, 0deg)) rotateX(var(--pitch, 0deg));
+}
+.pass-print,
+.pass-stub {
+  position: relative;
+  overflow: hidden;
+  padding: 1.35em 1.5em;
+}
+.pass-print {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1.5;
+  border-radius: 1.1em 1.1em 0 0;
+  background: linear-gradient(128deg, #311112, #b5161c 74%, #f34c30);
+  box-shadow: inset 0 1px 1px #ffaaa7ad;
+  mask:
+    radial-gradient(circle 0.69em at 0 100%, transparent 94%, black 100%) intersect,
+    radial-gradient(circle 0.69em at 100% 100%, transparent 94%, black 100%);
+}
+.pass-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #ffe3c9;
+  mask-image: linear-gradient(90deg, transparent 30%, #000 82%);
+}
+.member-pass[data-session='1'] .pass-print {
+  background: linear-gradient(130deg, #0a0b10 15%, #31232a 70%, #7b3532);
+}
+.member-pass[data-session='1'] .pass-pattern {
+  color: #ff724e;
+}
+.pass-print > div {
+  position: relative;
+}
+.pass-heading,
+.pass-stub > div,
+.booking-ledger,
+.booking-wallet,
+.booking-commit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pass-heading {
+  font: 0.78em var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pass-logo {
+  width: 6.7em;
+  aspect-ratio: 512 / 76;
+  background: url('/assets/rings-crm/rings-white.png') no-repeat center bottom/100% auto;
+}
+.pass-heading > span:last-child {
+  background: #1004069c;
+  border-radius: 20px;
+  padding: 0.3em 0.66em;
+  font-size: 0.88em;
+}
+.pass-place {
+  font-size: 0.85em;
+  margin-bottom: 0.45em;
+}
+.pass-print b {
+  display: block;
+  font-size: 3.36em;
+  letter-spacing: -0.07em;
+  line-height: 0.9;
+}
+.pass-stub {
+  color: #18181b;
+  background: #fffaf4;
+  border-radius: 0 0 1.1em 1.1em;
+  mask:
+    radial-gradient(circle 0.69em at 0 0, transparent 94%, black 100%) intersect,
+    radial-gradient(circle 0.69em at 100% 0, transparent 94%, black 100%);
+}
+.pass-stub > div:nth-child(2) {
+  font-size: 0.84em;
+  margin-top: 0.42em;
+  color: #5a5352;
+}
+.booking-sheet {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(26px, 3.5vw, 64px);
+  font-size: clamp(15px, 1.15vw, 20px);
+  gap: 1.32em;
+}
+.booking-wallet {
+  font-size: 0.9em;
+  color: #bababf;
+}
+.booking-wallet b {
+  font-weight: 550;
+  color: #eee;
+}
+.booking-sessions {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+.booking-sessions button {
+  display: grid;
+  text-align: left;
+  align-content: start;
+  gap: 0.2em;
+  padding: 0.9em;
+  border-radius: 9px;
+  border: 1px solid #424247;
+  line-height: 1.4;
+}
+.booking-sessions b {
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.18em;
+  font-size: 1.1em;
+}
+.booking-sessions span {
+  font-size: 0.84em;
+  color: #c2c2c8;
+}
+.booking-sessions button[aria-pressed='true'] {
+  background: #2a1618;
+  border-color: #ff5d50;
+}
+.booking-sessions button[aria-pressed='true'] b {
+  color: #ff8376;
+}
+.booking-extras button {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.6em 0;
+  width: 100%;
+  border-bottom: 1px solid #323236;
+}
+.booking-extras span + span {
+  margin-left: auto;
+  color: #c0c0c8;
+  font-size: 0.9em;
+}
+.booking-extras svg {
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  border: 1px solid #4b4b52;
+  padding: 0.3em;
+}
+.booking-extras button[aria-pressed='true'] svg {
+  background: white;
+  color: black;
+}
+.booking-sessions button:hover,
+.booking-extras button:hover svg {
+  border-color: white;
+}
+.booking-cost strong {
+  font-size: 1.52em;
+  letter-spacing: -0.04em;
+}
+.booking-cost > [data-short] {
+  font-size: 0.88em;
+  color: #bbbcc3;
+  margin-top: 0.22em;
+}
+.booking-cost > [data-short='true'] {
+  color: #ff9084;
+}
+.booking-commit {
+  min-height: 50px;
+  padding: 0.84em 1em;
+  background: #f33c31;
+  border-radius: 8px;
+  font-weight: 650;
+  color: #100402;
+}
+.booking-commit svg {
+  width: 1.36em;
+  height: 1.36em;
+}
+.booking-commit:hover {
+  background: #ff7166;
+}
+.booking-commit[data-cancel='true'] {
+  background: #2e2e32;
+  color: white;
+}
+.booking-commit:disabled {
+  cursor: not-allowed;
+  background: #363638;
+  color: #b2b2b6;
+}
+.booking-success h3 {
+  font-size: 2em;
+  letter-spacing: -0.05em;
+}
+.booking-success p {
+  font-size: 1em;
+  margin: 1em 0 2em;
+  color: #cdcdd2;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .member-pass {
+    animation: pass-issue 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes pass-issue {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+      scale: 0.94;
+    }
+  }
+}
+@media (max-width: 860px) {
+  .booking-lab {
+    scroll-margin-top: calc(var(--bar) + 8px);
+    grid-template-columns: 1fr;
+  }
+  .pass-desk {
+    padding: 14px 0;
+  }
+  .member-pass,
+  .member-pass[data-session='1'] {
+    width: min(89cqw, 416px);
+    font-size: clamp(12px, 4.15cqw, 18px);
+    transform: none;
+  }
+  .pass-print {
+    aspect-ratio: 2.45;
+    padding: 0.9em 1.2em;
+  }
+  .pass-print b {
+    font-size: 2.05em;
+    line-height: 1;
+  }
+  .pass-print br {
+    display: none;
+  }
+  .pass-pattern {
+    mask-image: linear-gradient(90deg, transparent 51%, #000 89%);
+  }
+  .pass-heading {
+    font-size: 0.85em;
+  }
+  .pass-stub {
+    padding: 0.8em 1.2em;
+    font-size: 0.95em;
+  }
+  .booking-sheet {
+    gap: 11px;
+    padding: 16px;
+  }
+  .booking-sessions button {
+    padding: 0.65em;
+  }
+  .booking-sessions b {
+    font-size: 1em;
+  }
+  .booking-sessions {
+    gap: 7px;
+  }
+  .booking-extras button {
+    min-height: 44px;
+    padding: 0.4em 0;
+  }
+  .booking-commit {
+    min-height: 46px;
+  }
+}
+@media (max-width: 370px) {
+  .booking-sessions button {
+    padding: 8px;
+  }
+  .booking-sessions b {
+    font-size: 0.9em;
+  }
+  .booking-sessions span {
+    font-size: 12px;
+  }
+  .booking-sheet {
+    padding: 12px;
+  }
+}

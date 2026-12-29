@@ -11,22 +11,6 @@ const objects: Record<string, React.ComponentProps<typeof Canvas>['load']> = {
   'two-connect': async () => (await import('@/lib/spatial/products')).product(false),
 }
 export default function IndexObject({ folder }: { folder: string }) {
-  if (folder === 'head2toes')
-    return (
-      <span className="polish-trio" aria-hidden="true">
-        {[1, 2, 0].map((i) => (
-          <Image
-            key={i}
-            unoptimized
-            src={'/assets/head2toes/shades/' + i + '-index.webp'}
-            alt=""
-            width={320}
-            height={620}
-            draggable={false}
-          />
-        ))}
-      </span>
-    )
   return (
     <>
       <Image

@@ -80,6 +80,12 @@ const nextConfig = {
           // },
         ],
       },
+      {
+        source: '/resume.pdf',
+        headers: [
+          { key: 'Content-Disposition', value: 'attachment; filename="MUSTAFA ALHASSNY.PDF"' },
+        ],
+      },
       // Cache static assets aggressively
       {
         source: '/assets/:path*',
@@ -127,6 +133,10 @@ const nextConfig = {
     return [
       // Note: www/non-www redirects should be handled at DNS/hosting level (Vercel)
       // to avoid redirect loops
+
+      // Preserve destinations shared before the switch to interactive case studies.
+      { source: '/films/rings-crm', destination: '/work/rings#gym-crm', permanent: true },
+      { source: '/films/:slug', destination: '/work/:slug', permanent: true },
 
       // Common typos/old URLs
       {

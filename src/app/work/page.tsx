@@ -1,23 +1,21 @@
 import PageSchema from '@/components/PageSchema'
 import { metadataFor, work } from '@/lib/seo.config'
 import Link from 'next/link'
-import { Arrow, PageIntro } from '@/components/Shared'
-import { Invitation } from '@/components/Sections'
+import { Arrow } from '@/components/Shared'
 import Archive from './Archive'
 export const metadata = metadataFor(work)
 
 export default function Work() {
   return (
-    <div className="wrap">
+    <>
       <PageSchema page={work} />
-      <div className="work-intro">
-        <PageIntro label="Project archive" title="Work" />
+      <div className="work-intro wrap">
+        <h1>Work</h1>
         <Link className="line" href="/lab">
-          Research lab <Arrow />
+          Research lab <Arrow dir="right" />
         </Link>
       </div>
       <Archive />
-      <Invitation />
-    </div>
+    </>
   )
 }

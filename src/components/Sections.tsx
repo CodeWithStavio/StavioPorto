@@ -1,31 +1,62 @@
+import ToolList from '@/components/ToolList'
+import Image from 'next/image'
 import Link from 'next/link'
+import ProductArt from './ProductArt'
 import ProjectBrowser from './spatial/ProjectBrowser'
-import { experience, profile, research, projects } from '@/constants'
+import { experience, research, projects } from '@/constants'
 import { Arrow } from './Shared'
-const roleProjects: Record<string, string[]> = {
-  'Sep 2026 – Present': ['two-connect'],
-  'Jun 2026 – Present': ['ee-institution'],
-  'Jan 2026 – Present': ['rings', 'head2toes'],
-  'Jun – Dec 2025': ['offerly'],
-  'Feb 2023 – Jun 2025': ['acelounge'],
-}
-export function Timeline({ short = false }: { short?: boolean }) {
+
+export function Timeline() {
+  const employers: { name: string; roles: typeof experience }[] = []
+  for (const entry of experience) {
+    const previous = employers[employers.length - 1]
+    if (previous?.name === entry.name) previous.roles.push(entry)
+    else employers.push({ name: entry.name, roles: [entry] })
+  }
+
   return (
     <div className="timeline">
-      {experience.slice(0, short ? 3 : experience.length).map(([time, name, role, desc], i) => (
-        <details key={time} open={!short && i === 2}>
-          <summary>
-            <span className="micro">{time}</span>
-            <span>{name}</span>
-            <span>{role}</span>
-            <b aria-hidden="true" />
-          </summary>
-          <p>{desc}</p>
-          <ProjectBrowser
-            items={projects.filter((p) => roleProjects[time]?.includes(p.slug))}
-            label="Preview this work"
-          />
-        </details>
+      {employers.map(({ name, roles }) => (
+        <div className="timeline-employer" key={name + roles[0].dates}>
+          <h3>{name}</h3>
+          <div className={roles.length > 1 ? 'role-progression' : undefined}>
+            {roles.map(({ dates, role, description, tools, projects: slugs }) => {
+              const work = projects.filter((project) => slugs.includes(project.slug))
+              return (
+                <div className="timeline-role" key={dates + role}>
+                  <details>
+                    <summary aria-label={role + ' at ' + name + ', ' + dates}>
+                      <span className="role-title">{role}</span>
+                      <span className="micro">{dates}</span>
+                      <b aria-hidden="true" />
+                    </summary>
+                    <ToolList tools={tools} />
+                    <p>{description}</p>
+                    <ProjectBrowser items={work} label="Preview this work" />
+                  </details>
+                  <div className="role-projects">
+                    {work.map((project) => (
+                      <Link key={project.slug} href={'/work/' + project.slug} prefetch={false}>
+                        <Image
+                          src={
+                            project.slug === 'head2toes'
+                              ? '/assets/head2toes/preview.webp'
+                              : (project.image ?? '/scenes/' + project.slug + '.webp')
+                          }
+                          width={60}
+                          height={40}
+                          alt=""
+                        />
+                        {project.title}
+                        <Arrow />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
       ))}
     </div>
   )
@@ -33,8 +64,8 @@ export function Timeline({ short = false }: { short?: boolean }) {
 export function LabProjects() {
   const findings: Record<string, [string, string]> = {
     wave: [
-      'Limitation',
-      'A genuine voice can still make a misleading claim. Wave assesses the voice and the claim separately, using earlier reports as context for the claim.',
+      'Why two checks?',
+      'A real person can repeat an outdated claim. In the demo, a museum director announces a Friday opening before the museum moves it to Sunday.',
     ],
     fuse: [
       'Project evaluation',
@@ -47,11 +78,14 @@ export function LabProjects() {
       {research.map((project) => {
         const [label, finding] = findings[project.slug]
         return (
-          <article key={project.slug}>
+          <article key={project.slug} data-visit-project={project.slug}>
             <Link className="list-item study-copy" href={'/work/' + project.slug}>
-              <span className="micro">{project.field} · {project.role.split(' · ')[1]}</span>
+              <ProductArt project={project} />
+              <span className="micro">
+                {project.field} · {project.role.split(' · ')[1]}
+              </span>
               <h2>
-                {project.title} <Arrow />
+                {project.title} <Arrow dir="right" />
               </h2>
             </Link>
             <p className="study-summary">{project.summary}</p>
@@ -63,19 +97,5 @@ export function LabProjects() {
         )
       })}
     </div>
-  )
-}
-export function Invitation() {
-  return (
-    <section className="block invite">
-      <div>
-        <h2>
-          <Link href="/contact">
-            Get in touch <Arrow />
-          </Link>
-        </h2>
-        <p>{profile.opportunities}</p>
-      </div>
-    </section>
   )
 }

@@ -92,10 +92,7 @@ export default function Divvy() {
           <small>Paid by</small>
           {names.map((name, i) => (
             <label className="sim-line" key={name}>
-              <span>
-                <i className="initial">{name[0]}</i>
-                {name}
-              </span>
+              <span>{name}</span>
               <span>
                 ${' '}
                 <input
@@ -119,7 +116,7 @@ export default function Divvy() {
         </div>
       </div>
       <div className="split-ledger" aria-live="polite">
-        <small>{valid ? 'Trip balance' : 'Trip balance · Settlement paused'}</small>
+        <small>{valid ? 'Trip balance' : 'Settlement paused · Last balanced amounts'}</small>
         <h3>{due ? dollars(due) + ' to settle' : 'All settled'}</h3>
         <div className="shares">
           <div>

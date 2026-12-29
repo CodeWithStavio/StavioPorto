@@ -12,7 +12,6 @@ const W = master ? 3840 : 1920,
 const screens = {
   rings: ['gyms', 'book', 'membership'],
   'rings-crm': ['mix', 'peaks', 'pnl'],
-  'two-connect': ['reporting', 'diagnostics', 'languages'],
   'ee-institution': ['calendar', 'queue', 'progress'],
   head2toes: ['beauty', 'storefront', 'selection'],
   offerly: ['brands', 'nearby', 'cards'],
@@ -20,7 +19,6 @@ const screens = {
 const colors = {
   rings: ['#100709', '#ff3936', '#ff8271'],
   'rings-crm': ['#10090c', '#ff423e', '#ffad8b'],
-  'two-connect': ['#081249', '#4d61ff', '#a2e3ff'],
   'ee-institution': ['#051925', '#127796', '#ffbe29'],
   head2toes: ['#f9dfdc', '#a4455d', '#fff3de'],
   offerly: ['#180b38', '#843ffa', '#d5acff'],
@@ -154,7 +152,6 @@ function surface() {
         theta = Math.atan2(dy, dx)
       let f = r + 0.045 * Math.sin(3 * theta + 0.6) * r
       if (project === 'rings-crm') f = x * 0.42 - y * 0.85 + 0.16 * Math.cos(4 * x)
-      if (project === 'two-connect') f = 0.8 * y + 0.36 * x + 0.25 * Math.sin(3.3 * x + 0.7)
       if (project === 'ee-institution') f = Math.hypot(x - 0.86, (y - 0.95) * 0.62)
       if (project === 'head2toes') f = 0.7 * x + 0.43 * y + 0.15 * Math.sin(4 * y - 2 * x)
       if (project === 'offerly') f = r + 0.22 * r * Math.sin(2 * theta + 0.3)
@@ -239,9 +236,8 @@ function rings() {
       plate('map', 928, 79, 464, 30, 7, '#100d10', (w, h) => {
         // Reframe the original map above its oversized embedded city label.
         c.drawImage(img.map, 0, img.map.height * 0.1, img.map.width, img.map.height * 0.45, 0, h * 0.55, w, h * 0.45)
-        box(20, 20, 178, 76, 12, '#111113e8')
-        txt('Riyadh', 34, 51, 25, '#fff', 600, 0)
-        txt('الرياض', 34, 82, 25, '#fff', 600, 0, 'left', 'Arial')
+        box(20, 20, 132, 53, 12, '#111113e8')
+        txt('Riyadh', 40, 55, 25, '#fff', 600, 0)
         for (const [i, [x, y]] of [
           [222, 63],
           [77, 187],
@@ -327,63 +323,6 @@ function crm() {
     )
     enter('category', 947, 385, 540, 0.5, 13)
     gleam(1.65, 113, 234, 1374, 116, 12)
-  }
-}
-function two() {
-  if (j === 0) {
-    head('Two Connect', 90, 205, 126)
-    label('ORDER ANALYTICS', 1243, 193, 0.1, '#d7efff')
-    for (let i = 0; i < 4; i++) enter('ar' + i, 104 + 352 * i, 288, 337, 0.11 + (3 - i) * 0.095, 13)
-    enter('arGauge', 104, 450, 425, 0.39, 15)
-    enter('arPlot', 549, 450, 947, 0.24, 15, 0, '#fff', (w, h) => {
-      const k = smooth((t - 0.64) / 1.95)
-      if (k < 1) {
-        const x = 50 + (w - 86) * k
-        box(x, 148, w - 32 - x, 181, 0, gradient(x, 0, x + 14, 0, ['#ffffff00', '#fff']))
-        const y = [271, 234, 256, 209, 242, 179, 199],
-          n = k * 6,
-          i = Math.floor(n)
-        dot(x + 6, mix(y[i], y[i + 1], smooth(n - i)), 6, '#2636d6')
-      }
-    })
-  } else if (j === 1) {
-    label('NETSUITE   /   ITEM LOOKUP', 99, 248, 0, light)
-    head('Missing', 88, 404, 134)
-    head('SKU', 88, 530, 134, 0.09)
-    rise(0.32, () => {
-      txt('LAMP-042', 99, 640, 56, ink, 500, 0, 'left', 'Menlo')
-      line(100, 668, 100 + 271 * ease((t - 0.47) / 1.1), 668, 5, '#ff838a')
-    })
-    enter('reason', 777, 109, 709, 0.11, 4, 19)
-    enter('steps', 777, 406, 709, 0.39, 5, 19)
-    enter('error', 760, 689, 742, 0.82, 13)
-    pulse(825, 220, 1.7, '#c02554')
-  } else {
-    head('English', 96, 202, 110)
-    head('Arabic', 1158, 202, 110, 0.13)
-    rise(0.17, () => {
-      line(589, 161, 1012, 161, 3, '#ffffff82')
-      let x = 610 + 380 * (0.5 - 0.5 * Math.cos(t * 2.35))
-      dot(x, 161, 9, light)
-    })
-    enter('enGauge', 142, 282, 557, 0.12, 22)
-    enter('arGauge', 901, 282, 557, 0.3, 22)
-    for (let x of [142, 901]) {
-      const p = ease((t - (x === 142 ? 0.38 : 0.66)) / 1.8)
-      if (p < 1)
-        draw(() => {
-          c.lineCap = 'round'
-          arc(
-            x + 278.5,
-            282 + (x === 142 ? 319 : 317.5),
-            148,
-            27,
-            '#ebeff6',
-            0.5 * (1 - p),
-            Math.PI * (1 + p),
-          )
-        })
-    }
   }
 }
 function ee() {
@@ -603,7 +542,6 @@ function offerly() {
 const scenes = {
   rings: rings,
   'rings-crm': crm,
-  'two-connect': two,
   'ee-institution': ee,
   head2toes: beauty,
   offerly,
@@ -694,6 +632,14 @@ async function main() {
   for (const file of fs.readdirSync('scripts/films/products/plates').filter((f) => f.endsWith('.png')))
     img[file.split('.')[0]] = await loadImage('scripts/films/products/plates/' + file)
   for (project of process.argv.length > 3 ? process.argv.slice(3) : ['rings', 'head2toes', 'offerly']) {
+    if (!master && ['rings', 'rings-crm', 'ee-institution', 'two-connect'].includes(project)) {
+      const flags = process.argv[2] === 'render' ? [] : ['--proof']
+      const child = spawn(process.execPath, ['scripts/films/workflows.mjs', project, ...flags], {
+        stdio: 'inherit',
+      })
+      if ((await once(child, 'close'))[0]) throw Error('Failed to render ' + project)
+      continue
+    }
     ;[base, accent, light] = colors[project]
     paper = project === 'head2toes'
     ink = paper ? '#47162a' : '#fff'

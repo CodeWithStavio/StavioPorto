@@ -1,0 +1,81 @@
+.contact-links {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, clamp(376px, 30vw, 448px));
+}
+.contact-links [data-network='LinkedIn'] {
+  --logo: url('/social-icons/linkedin.svg');
+  --brand: #66baff;
+}
+.contact-links [data-network='GitHub'] {
+  --logo: url('/social-icons/github.svg');
+  --brand: #c2a6ff;
+}
+.contact-links [data-network='Instagram'] {
+  --logo: url('/social-icons/instagram.svg');
+  --brand: #ff84ae;
+}
+.brand-link {
+  --icon: 1.16em;
+  --space: calc(var(--icon) + 0.5em);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-left: var(--space);
+  font-size: clamp(14px, 4.4cqw, 19px);
+  font-weight: 540;
+  letter-spacing: -0.034em;
+  white-space: nowrap;
+}
+.contact-links .brand-link::before,
+.brand-link .tech-mark,
+.brand-link .arrow {
+  position: absolute;
+  width: var(--icon);
+  height: var(--icon);
+  left: 0;
+  transition: transform 220ms var(--ease), opacity 150ms ease;
+}
+.contact-links .brand-link::before {
+  content: '';
+  background: currentColor;
+  mask: var(--logo) center / contain no-repeat;
+}
+.brand-link .arrow {
+  opacity: 0;
+  transform: translate(-18%, 18%);
+  stroke-width: 2;
+}
+.brand-link:hover .arrow.up {
+  translate: none;
+}
+.brand-link:is(:hover, :focus-visible, :active) {
+  color: var(--brand);
+}
+.contact-links .brand-link:is(:hover, :focus-visible, :active)::before,
+.brand-link:is(:hover, :focus-visible, :active) .tech-mark {
+  opacity: 0;
+  transform: scale(0.8);
+}
+.brand-link:is(:hover, :focus-visible, :active) .arrow {
+  opacity: 1;
+  transform: none;
+}
+@container (width < 320px) {
+  .contact-links .brand-link {
+    --space: calc(var(--icon) + 0.34em);
+    font-size: 13px;
+  }
+}
+@media (forced-colors: active) {
+  .brand-link span {
+    color: LinkText;
+  }
+  .contact-links .brand-link::before {
+    forced-color-adjust: none;
+    background: LinkText;
+  }
+}

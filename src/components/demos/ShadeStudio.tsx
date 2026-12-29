@@ -147,6 +147,13 @@ export default function ShadeStudio() {
             </svg>
           </button>
         </div>
+        <p className="hand-hint" aria-live="polite">
+          {split !== null
+            ? 'Drag to compare. Choose Done to edit nails.'
+            : selected === null
+              ? 'Tap a nail to give it its own colour.'
+              : 'Editing nail ' + (selected + 1) + '. Choose a shade or finish.'}
+        </p>
         <div className="hand-stage">
           <Image
             src="/assets/head2toes/hand.png"
@@ -293,11 +300,6 @@ export default function ShadeStudio() {
             </button>
           ))}
         </div>
-        <p className="hand-hint">
-          {selected === null
-            ? 'Tap a nail to give it its own colour.'
-            : 'Editing nail ' + (selected + 1) + '. Choose a shade or finish.'}
-        </p>
         <input
           ref={input}
           hidden
@@ -318,9 +320,7 @@ export default function ShadeStudio() {
             Use sample hand
           </button>
         )}
-        <small role="status">
-          {message || 'Your photo stays on this device. Colours are approximate.'}
-        </small>
+        <small role="status">{message || 'Colours are approximate.'}</small>
       </div>
     </div>
   )

@@ -36,3 +36,4 @@ next-env.d.ts
 /playwright-report/
 
 /public/assets/head2toes/try-on/runtime/
+/public/indexnow-*.txt

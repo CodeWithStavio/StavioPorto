@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import type { Studio, Exhibit, mount } from '@/lib/spatial/stage'
+import './canvas.css'
 
 type Props = {
   load: () => Promise<(studio: Studio) => Exhibit>

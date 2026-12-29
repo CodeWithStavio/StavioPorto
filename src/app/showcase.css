@@ -1,0 +1,730 @@
+body:has(.archive) .backdrop canvas[data-live] {
+  opacity: 0.62;
+}
+/* Release the transform after the entrance so the light can sit between layers. */
+.enter:has(.opening) {
+  animation-fill-mode: backwards;
+}
+body:has(.opening) .backdrop canvas[data-live] {
+  opacity: 1;
+}
+.introduction {
+  display: grid;
+  align-items: center;
+  min-height: calc(100vh - var(--bar));
+  min-height: calc(100dvh - var(--bar));
+  padding-bottom: var(--bar);
+}
+.intro-content {
+  justify-self: start;
+}
+.phone-glass {
+  display: none;
+}
+.introduction h1 {
+  margin: 0.19em 0 0.25em -0.052em;
+  font-size: min(10.2vw, 17svh, 173px);
+  font-weight: 535;
+  letter-spacing: -0.075em;
+  line-height: 0.9;
+}
+.introduction h1 span {
+  display: block;
+}
+.introduction h1 span::after {
+  content: '';
+  display: inline-block;
+  margin-left: 0.05em;
+  width: 0.115em;
+  height: 0.115em;
+  background: var(--mark);
+  border-radius: 50%;
+}
+.intro-content p {
+  color: var(--fg);
+  font-size: clamp(17px, 1.8vw, 32px);
+  line-height: 1.28;
+  font-weight: 490;
+  letter-spacing: -0.04em;
+}
+.intro-content a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5em;
+}
+.intro-profile,
+.intro-current {
+  font-size: clamp(14px, 1.15vw, 19px);
+  color: #b7bbc7;
+  letter-spacing: -0.02em;
+}
+.intro-content .intro-profile {
+  gap: 0.72em;
+  color: #e7ebf5;
+}
+.intro-profile img {
+  width: clamp(36px, 3.05vw, 52px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 26%;
+  filter: grayscale(1);
+  transition: filter 260ms ease-out;
+}
+.intro-profile:is(:hover, :focus-visible) img {
+  filter: grayscale(0);
+}
+.intro-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 2.2vw, 42px);
+  margin-top: clamp(12px, 2.8svh, 38px);
+  font-size: clamp(15px, 1.2vw, 20px);
+  font-weight: 580;
+  letter-spacing: -0.03em;
+}
+.intro-content .intro-work {
+  padding: 0.78em 1.15em;
+  gap: 1em;
+  border-radius: 7px;
+  background: var(--fg);
+  color: var(--bg);
+}
+.intro-content a:not(.intro-work):is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.intro-content .arrow {
+  width: 1.12em;
+  height: 1.12em;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .intro-work:hover .arrow {
+    translate: 0 3px;
+  }
+}
+@media (min-width: 701px) and (max-aspect-ratio: 17/20) {
+  .introduction {
+    align-items: end;
+    padding-bottom: max(6svh, env(safe-area-inset-bottom));
+  }
+  .introduction h1 {
+    font-size: min(18vw, 8.5svh);
+  }
+  .intro-content p {
+    font-size: clamp(17px, 4.65vw, 26px);
+  }
+}
+@media (min-width: 701px) and (max-height: 680px) {
+  .introduction {
+    padding-bottom: 4svh;
+  }
+  .introduction h1 {
+    font-size: min(10.2vw, 15svh);
+  }
+  .intro-actions {
+    margin-top: 8px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .introduction {
+    padding-bottom: 0;
+  }
+  .intro-content {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 14px;
+  }
+  .intro-content h1, .intro-content p, .intro-actions {
+    grid-column: 1 / -1;
+  }
+  .intro-profile img {
+    display: none;
+  }
+  .intro-current, .intro-profile {
+    grid-row: 3;
+    font-size: 12px;
+  }
+  .intro-content h1 {
+    margin-block: 0 0.19em;
+    font-size: min(10vw, 14svh);
+  }
+  .intro-content p {
+    font-size: 16px;
+  }
+  .intro-actions {
+    margin-top: 0;
+    font-size: 14px;
+  }
+}
+
+/* Reserve the large viewport for the backdrop, but fit the foreground inside
+   the small viewport so neither moves when Safari collapses its controls. */
+@media (max-width: 700px), (max-height: 510px) and (hover: none) {
+  .enter:has(.opening) {
+    animation: none;
+  }
+  .introduction {
+    touch-action: manipulation;
+    --underlay: 0px;
+    --toolbar: calc(100lvh - 100svh + var(--underlay));
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    min-height: calc(100lvh - var(--bar) + var(--underlay));
+    padding-bottom: calc(var(--toolbar) + max(clamp(18px, 5svh, 52px), env(safe-area-inset-bottom)));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(92px, 1fr) auto;
+    justify-items: center;
+  }
+  /* iOS also paints the page beneath the compact translucent address bar,
+     beyond the large viewport. Extend only the glass through that strip. */
+  @supports (-webkit-touch-callout: none) {
+    @media (display-mode: browser) {
+      .introduction {
+        --underlay: 64px;
+      }
+    }
+  }
+  .introduction::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--bar)) 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url('/assets/glass-wide.webp') center / 100% 100% no-repeat;
+    mask-image: linear-gradient(#0006, #0002 45%, #0001 68%, #0005 91%, transparent);
+  }
+  /* Only the artwork moves. The clipping box and touch targets stay put
+     even while iOS rubber-bands or changes its visible viewport. */
+  .phone-glass {
+    --glass-travel: 0;
+    display: block;
+    contain: strict;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    max-height: 92vw;
+    mix-blend-mode: screen;
+    mask-image: linear-gradient(transparent, black 11% 89%, transparent),
+      linear-gradient(to right, black 91%, transparent);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+  /* The cuts follow the rotation and spacing of the three panes in
+     fluted-glass.ts. Share one square texture at every aspect ratio. */
+  .phone-glass span {
+    --start: 0;
+    --exit: clamp(0, (var(--glass-travel) - var(--start)) * 2.15, 1);
+    --pull: max(0, -1 * var(--glass-travel));
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 150%;
+    aspect-ratio: 1;
+    background: url('/assets/glass-stavio.webp') center / contain no-repeat;
+    mix-blend-mode: plus-lighter;
+    opacity: calc(1 - var(--exit) * var(--exit));
+    transform: translate3d(calc(-50% + 33% * var(--exit)), calc(-50% - 2.1% * var(--exit)), 0)
+      scale(calc(1 + 0.26 * var(--pull)));
+  }
+  .phone-glass span:first-child {
+    mask-image: linear-gradient(176.33deg, black 42%, transparent 43.2%);
+  }
+  .phone-glass span:nth-child(2) {
+    --start: 0.14;
+    mask-image: linear-gradient(176.33deg, transparent 42%, black 43.2% 56.8%, transparent 58%);
+  }
+  .phone-glass span:last-child {
+    --start: 0.28;
+    mask-image: linear-gradient(176.33deg, transparent 56.8%, black 58%);
+  }
+  /* Drive the browser-tab exit from the glass box crossing the top of
+     the page. The address bar can move without changing that distance. */
+  @media (display-mode: browser) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (animation-range: exit 0% exit 100%) {
+      .phone-glass {
+        --native-exit: 1;
+        view-timeline-name: --hero-glass;
+        view-timeline-inset: var(--bar) 0;
+      }
+      .phone-glass span {
+        translate: -50% -50%;
+        scale: calc(1 + 0.26 * var(--pull));
+        animation: glass-exit linear both;
+        animation-timeline: --hero-glass;
+        animation-range: exit calc(var(--start) * 100%) exit calc(var(--start) * 100% + 46.51%);
+      }
+    }
+  }
+  .intro-content {
+    text-align: center;
+    justify-self: center;
+    width: calc(100% - var(--edge) * 2);
+  }
+  .intro-content .intro-profile {
+    gap: 8px;
+  }
+  .intro-profile img {
+    width: 32px;
+  }
+  .intro-content h1 {
+    margin: 0.18em 0 0.3em;
+    font-size: min(19.2vw, 9.5svh);
+    letter-spacing: -0.07em;
+    line-height: 0.95;
+  }
+  .intro-content p {
+    font-size: clamp(16px, 4.65vw, 23px);
+  }
+  .intro-actions {
+    margin-top: clamp(8px, 2.2svh, 22px);
+    justify-content: center;
+    gap: clamp(20px, 7vw, 36px);
+    font-size: clamp(14px, 4vw, 17px);
+  }
+  @media (max-height: 510px) and (orientation: landscape) {
+    .introduction {
+      grid-template: auto / max-content minmax(0, 1fr);
+      padding-bottom: var(--toolbar);
+      padding-inline: var(--edge);
+    }
+    .phone-glass {
+      grid-area: 1 / 2;
+    }
+    .phone-glass span {
+      width: min(143%, 122svh);
+      height: auto;
+    }
+    .intro-content {
+      grid-area: 1 / 1;
+      width: 100%;
+      text-align: left;
+    }
+    .intro-content h1 {
+      font-size: min(10vw, 14svh);
+      margin: 0 0 0.16em;
+    }
+    .intro-content p {
+      font-size: 16px;
+    }
+    .intro-actions {
+      justify-content: start;
+      margin-top: 0;
+      font-size: 14px;
+      gap: 20px;
+    }
+  }
+}
+@keyframes glass-exit {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  25% { opacity: 0.9375; }
+  50% { opacity: 0.75; }
+  75% { opacity: 0.4375; }
+  to {
+    transform: translate3d(33%, -2.1%, 0);
+    opacity: 0;
+  }
+}
+.selection-bar,
+.selection-bar a,
+.project-meta,
+.project-meta span,
+.case-action,
+.quick-links,
+.quick-links a {
+  display: flex;
+  align-items: center;
+}
+.selection-bar a {
+  width: fit-content;
+  gap: 0.48em;
+}
+.selection-bar > a {
+  min-height: 44px;
+  font-size: clamp(16px, 1.19vw, 21px);
+  font-weight: 580;
+  letter-spacing: -0.035em;
+}
+.selection-bar a:hover {
+  color: var(--accent);
+}
+.selection-bar {
+  justify-content: space-between;
+  padding-block: clamp(10px, 1.1vw, 22px);
+}
+.selection-bar h2 {
+  font-size: clamp(20px, 2vw, 36px);
+  font-weight: 570;
+}
+.selection-bar h2 a {
+  min-height: 44px;
+}
+.selection-bar h2 svg {
+  width: 0.88em;
+  height: 0.88em;
+  color: var(--mark);
+}
+
+/* The banner ground sits below the fixed light (-1). Keep the article
+   out of its own stacking context so the photos and text stay above it. */
+.highlight {
+  --ground: #070708;
+  --ink: #fafafa;
+  --button-ink: #0b0b0c;
+  --inset: max(var(--edge), (100% - var(--page-width)) / 2);
+  --copy-width: min(38vw, 640px);
+  --gap: clamp(20px, 2vw, 40px);
+  --travel: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 100%;
+  align-content: center;
+  min-height: clamp(500px, 46vw, 900px);
+  padding-block: 42px;
+  color: var(--ink);
+  font-size: clamp(16px, 1.2vw, 22px);
+  font-weight: 560;
+  letter-spacing: -0.028em;
+}
+.highlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--ground);
+}
+/* Fade only the last scene and its ground. Keep the phone fully opaque. */
+.highlight:last-child::before {
+  mask-image: linear-gradient(black 70%, transparent);
+}
+@media (min-width: 801px) {
+  .highlight:last-child .focus-image img.scene {
+    mask-image: linear-gradient(to right, transparent 16%, black 52%),
+      linear-gradient(black 67%, transparent 91%);
+    mask-composite: intersect;
+  }
+}
+.project-copy {
+  margin-left: var(--inset);
+  width: var(--copy-width);
+}
+.project-copy :is(.project-meta, h3, p, .case-action) {
+  position: relative;
+  z-index: 1;
+}
+.focus-image {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.focus-image .product-art {
+  margin-left: auto;
+  /* Limit how far the artwork reaches past the centre on ultrawide screens. */
+  width: min(68%, 50% + 330px);
+  height: 100%;
+  background: transparent;
+  aspect-ratio: auto;
+  overflow: clip;
+  pointer-events: auto;
+}
+.focus-image img.scene {
+  object-position: 65% 50%;
+  mask-image: linear-gradient(to right, transparent 16%, #000 52%);
+}
+.project-link {
+  display: block;
+}
+.project-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  flex-wrap: wrap;
+  row-gap: 5px;
+}
+.project-copy p a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 65%, transparent);
+}
+.project-copy p a:hover {
+  text-decoration-thickness: 2px;
+}
+.project-meta {
+  gap: 0.85em;
+  color: color-mix(in srgb, var(--ink) 79%, var(--ground));
+  font: 500 clamp(12px, 0.92vw, 16px) / 1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.046em;
+}
+.project-meta span {
+  gap: 0.85em;
+}
+.project-meta span::after {
+  content: '';
+  width: 2em;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.project-copy h3 {
+  margin: 0.28em 0 0.19em -0.045em;
+  font-size: min(6.45vw, 107px);
+  line-height: 1.02;
+  letter-spacing: -0.078em;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.project-copy p {
+  color: color-mix(in srgb, var(--ink) 86%, var(--ground));
+  font-size: clamp(18px, 1.55vw, 27px);
+  line-height: 1.4;
+  max-width: 31ch;
+  letter-spacing: -0.027em;
+  margin-bottom: clamp(24px, 2.6vw, 52px);
+}
+.case-action {
+  padding-inline: 1.1em;
+  gap: 0.7em;
+  justify-content: center;
+  color: var(--button-ink);
+  background: var(--ink);
+  border-radius: 6px;
+  font-weight: 600;
+}
+.action-arrow {
+  display: grid;
+  overflow: hidden;
+}
+.action-arrow .arrow {
+  grid-area: 1 / 1;
+  stroke-width: 1.8;
+}
+.action-arrow .arrow + .arrow {
+  translate: -110%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .highlight .project-link:is(:hover, :focus-visible) .action-arrow .arrow:first-child {
+    translate: 110%;
+  }
+  .highlight .project-link:is(:hover, :focus-visible) .action-arrow .arrow:last-child {
+    translate: 0;
+  }
+}
+.highlight .project-link:focus-visible {
+  outline: none;
+}
+.highlight .project-link:focus-visible .case-action {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.quick-links {
+  z-index: 1;
+  width: max-content;
+  gap: var(--gap);
+}
+.quick-links a,
+.case-action {
+  min-height: clamp(46px, 3.6vw, 62px);
+}
+.quick-links a {
+  gap: 0.4em;
+}
+.quick-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.36em;
+}
+.quick-links .arrow {
+  width: 1em;
+}
+.quick-links a:focus-visible {
+  outline: 2px solid currentColor;
+}
+
+/* Separate the capture from its setting to give each one a different focal plane. */
+.focus-image .product-layer {
+  filter: drop-shadow(0 1.9cqw 2.2cqw #0006);
+}
+.focus-image .product-art[data-product='rings'] .product-layer {
+  inset: 23% auto 8% calc(20% + min(39%, 684px));
+  width: min(23%, 315px);
+  rotate: 6deg;
+}
+.focus-image .rings-dashboard {
+  position: absolute;
+  left: 18%;
+  top: 22%;
+  width: min(53%, 910px);
+  aspect-ratio: 1.75;
+  transform: perspective(110cqw) rotateY(9deg) rotateX(2deg);
+  filter: drop-shadow(0 2cqw 3cqw #0009);
+}
+.rings-dashboard img {
+  object-fit: contain;
+}
+[data-showcase='two-connect'] {
+  --ground: #040c19;
+}
+[data-showcase='two-connect'] .focus-image .product-layer {
+  inset: auto auto 10% 20%;
+  width: min(67%, 1100px);
+  transform: perspective(100cqw) rotateY(-9deg) rotateX(4deg);
+}
+[data-showcase='head2toes'] {
+  --ground: #e8d8d1;
+  --ink: #161416;
+  --button-ink: #fafafa;
+}
+[data-showcase='head2toes'] .product-art {
+  background: transparent;
+  container-type: size;
+}
+.focus-image .product-art[data-product='head2toes'] {
+  --phone-width: min(30cqw, 39cqh);
+  --pair-center: 48%;
+}
+.focus-image .product-art[data-product='head2toes'] .product-layer,
+.focus-image .companion {
+  position: absolute;
+  inset: auto;
+  aspect-ratio: 1432 / 2964;
+  height: auto;
+  filter: drop-shadow(0 1.1cqw 1cqw #4b112342) drop-shadow(0 2.4cqw 2.4cqw #4b112331);
+}
+.focus-image .companion {
+  width: calc(0.86 * var(--phone-width));
+  top: calc(52% - 0.89 * var(--phone-width));
+  left: calc(var(--pair-center) - 0.89 * var(--phone-width));
+  rotate: -9deg;
+}
+.focus-image .product-art[data-product='head2toes'] .product-layer {
+  width: var(--phone-width);
+  top: calc(50% - 1.035 * var(--phone-width));
+  left: calc(var(--pair-center) - 0.06 * var(--phone-width));
+  rotate: 6deg;
+}
+@media (max-width: 800px) {
+  .focus-image .product-art[data-product='head2toes'] {
+    --phone-width: min(34cqw, 39cqh);
+    --pair-center: 46%;
+  }
+}
+[data-showcase='ee-institution'] {
+  --ground: #071729;
+}
+[data-showcase='ee-institution'] .project-copy h3 {
+  font-size: min(5.75vw, 96px);
+}
+[data-showcase='ee-institution'] .focus-image .product-layer {
+  inset: auto auto 10% 23%;
+  width: min(60%, 920px);
+  transform: perspective(100cqw) rotateY(-9deg) rotateX(3deg);
+}
+[data-showcase='offerly'] {
+  --ground: #0d0213;
+}
+[data-showcase='offerly'] .focus-image .product-layer {
+  inset: 7% 46% 7% 19%;
+  rotate: 8deg;
+}
+.highlight .focus-image [data-product='still'] .product-layer {
+  inset: 9% 8% 9% 21%;
+  width: auto;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .focus-image img.scene {
+    transform: translateY(calc(var(--travel) * 4%)) scale(1.08);
+  }
+  .focus-image .product-layer {
+    translate: 0 calc(var(--travel) * -5%);
+  }
+  .focus-image .rings-dashboard,
+  .focus-image .companion {
+    translate: 0 calc(var(--travel) * 3%);
+  }
+}
+@media (max-width: 1000px) {
+  .highlight {
+    --gap: 20px;
+  }
+  .project-copy p {
+    max-width: 27ch;
+  }
+}
+@media (min-width: 801px) and (max-width: 1150px) {
+  [data-showcase='offerly'] .focus-image .product-layer {
+    inset-inline: 25% 40%;
+  }
+}
+@media (max-width: 800px) {
+  .highlight {
+    --height: min(78vw, 500px);
+    min-height: 0;
+    padding-block: calc(var(--height) + 4px) clamp(36px, 7vw, 56px);
+    --copy-width: calc(100% - var(--edge) * 2);
+    --inset: var(--edge);
+  }
+  .highlight .focus-image {
+    height: var(--height);
+  }
+  .focus-image .product-art {
+    width: 100%;
+  }
+  .focus-image img.scene {
+    mask-image: linear-gradient(to bottom, #000 50%, transparent 96%);
+  }
+  .focus-image .product-art[data-product='rings'] .product-layer {
+    inset: 20% 12% 9% 61%;
+    width: auto;
+  }
+  .focus-image .rings-dashboard {
+    width: min(70%, 484px);
+    left: max(4%, 50% - 306px);
+    top: 20%;
+  }
+  [data-showcase='two-connect'] .focus-image .product-layer {
+    left: 9%;
+    width: 81%;
+  }
+  [data-showcase='ee-institution'] .focus-image .product-layer {
+    width: min(76%, 490px);
+    left: max(12%, 50% - 245px);
+  }
+  .highlight .focus-image [data-product='still'] .product-layer {
+    inset: 6%;
+  }
+  .project-copy h3,
+  [data-showcase='ee-institution'] .project-copy h3 {
+    font-size: clamp(44px, 11vw, 76px);
+    margin-block: 0.28em 0.2em;
+  }
+  .project-copy p {
+    max-width: 44ch;
+    font-size: clamp(17px, 3.5vw, 21px);
+    margin-bottom: 18px;
+  }
+  .project-meta {
+    font-size: 11px;
+  }
+}
+@media (max-width: 680px) {
+  .selection-bar > a {
+    font-size: 15px;
+  }
+}
+@media (max-width: 370px) {
+  .highlight {
+    font-size: 15px;
+    --gap: 18px;
+  }
+  .selection-bar h2 {
+    font-size: 17px;
+  }
+  .selection-bar > a {
+    font-size: 14px;
+  }
+}

@@ -12,7 +12,7 @@ export function GET() {
   const lines = [
     '# ' + profile.name + ' (Stavio)',
     '',
-    '> ' + profile.title + ' at Brand in Mark Agency. ' + profile.bio,
+    '> ' + profile.title + '. ' + profile.bio,
     '',
     '## Portfolio',
     ...pages.filter((p) => !p.parent).map(entry),
@@ -32,9 +32,6 @@ export function GET() {
     '',
     '## Expertise',
     ...pages.filter((p) => p.path.startsWith('/expertise/')).map(entry),
-    '',
-    '## Product films',
-    ...pages.filter((p) => p.film).map(entry),
     '',
     '## Profiles and résumé',
     '- [Résumé (PDF)](' + absolute('/resume.pdf') + ')',

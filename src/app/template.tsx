@@ -10,6 +10,12 @@ export default function Template({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Old shared demo links now lead to the corresponding project.
     if (path !== '/') return
+    // Older home links can point to projects outside the featured five.
+    const legacy = projects.find((item) => location.hash === '#' + item.slug)
+    if (legacy && !document.getElementById(legacy.slug)) {
+      router.replace('/work/' + legacy.slug)
+      return
+    }
     const slug = new URLSearchParams(location.search).get('project')
     const project = projects.find((item) => item.slug === slug)
     if (project || location.hash === '#interface') {

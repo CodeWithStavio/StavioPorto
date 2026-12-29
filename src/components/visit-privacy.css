@@ -1,0 +1,53 @@
+.visit-settings {
+  font-size: 13px;
+  color: var(--copy);
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.visit-settings button {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.visit-choice {
+  position: fixed;
+  z-index: 20;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: min(390px, 100% - 28px);
+  max-height: calc(100svh - var(--bar) - 24px);
+  overflow: auto;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  box-shadow: 0 8px 36px #0005;
+}
+.visit-choice p {
+  font-size: 14px;
+  color: var(--copy);
+  line-height: 1.48;
+  margin: 0 0 14px;
+}
+.visit-choice div {
+  display: flex;
+  gap: 12px;
+}
+.visit-choice button {
+  min-height: 44px;
+  width: 100%;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 580;
+  background: var(--surface);
+}
+.visit-choice button:is(:hover, :focus-visible) {
+  color: var(--bg);
+  background: var(--fg);
+}
+@media (max-width: 700px) {
+  .visit-choice[data-home] {
+    top: calc(var(--bar) + 6px);
+    bottom: auto;
+    padding: 14px;
+  }
+}

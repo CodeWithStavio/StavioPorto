@@ -1,33 +1,25 @@
 import { expect, test } from '@playwright/test'
 import { illustrated } from '../src/constants'
 
-test('the second group in the home index follows each film and opens the right demo', async ({
+test('the five illustrated projects link directly to their respective demos and artwork', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/')
-  const nav = page.getByRole('navigation', { name: 'Jump to project' })
-  await expect(nav.getByText('More projects')).toBeInViewport()
-  await nav.getByText('More projects').click()
+  await page.goto('/work')
   const colors = [0x7d9fff, 0xff862e, 0xffbe24, 0x526aff, 0x32e6b2]
   for (const [i, item] of Array.from(illustrated.entries())) {
-    const anchor = nav.getByText(item.title, { exact: false })
-    await anchor.click()
-    await expect(anchor).toHaveAttribute('aria-current', 'location')
     const card = page.locator('#' + item.slug)
-    const video = card.locator('video')
-    await expect(video).toBeInViewport({ ratio: 1 })
-    await expect(video).toHaveAttribute('poster', '/assets/' + item.slug + '/still.webp')
-    await expect(video).toHaveJSProperty('paused', true)
-    await expect(card.locator('.demo-link')).toHaveAttribute(
+    await card.locator('.archive-row').hover()
+    await expect(card.locator('.quick-demo')).toHaveAttribute(
       'href',
       '/work/' + item.slug + '#interface',
     )
-    await expect(card.locator('.film-open')).toHaveAttribute('href', '/films/' + item.slug)
     await expect(page.locator('.backdrop canvas')).toHaveAttribute('data-focus', String(colors[i]))
+    await card.locator('.project-link').click()
+    await expect(page.locator('.illustrated-case img')).toHaveAttribute('src', item.image)
+    await expect(page.locator('video')).toHaveCount(0)
+    await page.goBack()
   }
-  await nav.getByText('First projects').click()
-  await expect(nav.getByText('Rings')).toHaveAttribute('aria-current', 'location')
 })
 
 test('AceLounge keeps kitchen orders separate and issues a receipt', async ({ page }) => {
@@ -69,20 +61,17 @@ test('Divvy validates contributions, allocates every cent and settles the trip',
   await demo.getByLabel('Reset demo').click()
   await expect(demo.getByText('$38.00 to settle')).toBeVisible()
 })
-test('Wave separates the recording verdict from the reported claim in both languages', async ({
-  page,
-}) => {
+test('Wave separates the recording verdict from the reported claim', async ({ page }) => {
   await page.goto('/work/wave#interface')
   const demo = page.locator('#interface')
   await expect(demo.getByText('Human voice')).toBeVisible()
   await demo.getByRole('button', { name: 'Voice-over' }).click()
   await expect(demo.getByText('Synthetic voice')).toBeVisible()
   await expect(demo.getByText('Misleading claim')).toBeVisible()
-  await demo.getByRole('button', { name: 'عربي' }).click()
-  await expect(demo.locator('blockquote')).toHaveAttribute('dir', 'rtl')
-  await expect(demo.locator('mark')).toHaveText('الجمعة')
+  await expect(demo.locator('[lang=ar]')).toHaveCount(0)
+  await expect(demo.locator('mark')).toHaveText('Friday')
   await demo.getByRole('button', { name: 'Sunday' }).click()
-  await expect(demo.locator('mark')).toHaveText('الأحد')
+  await expect(demo.locator('mark')).toHaveText('Sunday')
   await expect(demo.getByText('Supported claim')).toBeVisible()
   await expect(demo.getByText('Synthetic voice')).toBeVisible()
 })
@@ -91,18 +80,18 @@ test('FUSE holds a payment and updates balances only on approval', async ({ page
   const demo = page.locator('#interface')
   await demo.getByText('Review $185.00').click()
   await demo.getByText('Decline', { exact: true }).click()
-  await expect(demo.getByText('$1,000.00')).toBeVisible()
+  await expect(demo.getByText('$1,000.00', { exact: true })).toBeVisible()
   await demo.getByText('Another payment').click()
   await demo.getByText('Review $185.00').click()
   await demo.getByText('Approve', { exact: true }).click()
-  await expect(demo.getByText('$815.00')).toBeVisible()
+  await expect(demo.getByText('$815.00', { exact: true })).toBeVisible()
   await expect(demo.getByText('$185 / $300')).toBeVisible()
   await demo.getByText('Another payment').click()
   await demo.getByText('Groceries').click()
   await demo.getByText('Pay $42.00').click()
-  await expect(demo.getByText('$773.00')).toBeVisible()
+  await expect(demo.getByText('$773.00', { exact: true })).toBeVisible()
   await demo.getByLabel('Reset demo').click()
-  await expect(demo.getByText('$1,000.00')).toBeVisible()
+  await expect(demo.getByText('$1,000.00', { exact: true })).toBeVisible()
 })
 test('GateCar blocks a scheduling conflict and locks a reserved slot through return', async ({
   page,
@@ -142,59 +131,7 @@ test('the research pages have no separate experiment sections or links', async (
   for (const path of ['/work/fuse', '/work/wave', '/lab']) {
     await page.goto(path)
     await expect(page.locator('#experiment,.lab-tool,a[href$="#experiment"]')).toHaveCount(0)
-    await expect(page.locator('input[type=range]:not(.film input), [role=slider]')).toHaveCount(0)
-    if (path !== '/lab') await expect(page.locator('#notes + .next')).toBeVisible()
-  }
-})
-
-test('illustrated case studies play their full HD films on desktop and link to timed chapters', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  for (const { slug } of illustrated) {
-    await page.goto('/work/' + slug)
-    const video = page.locator('.film video')
-    await expect(video).toHaveJSProperty('videoWidth', 1920)
-    await expect(video).toHaveJSProperty('duration', 12)
-    await expect(video).toHaveJSProperty('paused', false)
-    await page.locator('.film-open').click()
-    await expect(page).toHaveURL(new RegExp('/films/' + slug + '$'))
-    const player = page.locator('.watch video')
-    await expect(player).toHaveJSProperty('paused', true)
-    await page.locator('#scenes button').last().click()
-    await expect(player).toHaveJSProperty('paused', false)
-    await expect
-      .poll(() => player.evaluate((v: HTMLVideoElement) => v.currentTime))
-      .toBeGreaterThanOrEqual(8)
-    await expect(page.locator('.case-nav a')).toHaveAttribute('href', '/work/' + slug)
-  }
-})
-
-test('all five illustrated films play inline on touch only after tapping', async ({ browser }) => {
-  const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    reducedMotion: 'no-preference',
-  })
-  try {
-    await page.goto('/')
-    for (const { slug } of illustrated) {
-      const film = page.locator('#' + slug + ' .film')
-      const video = film.locator('video')
-      await video.evaluate((v) => v.scrollIntoView({ block: 'center', behavior: 'instant' }))
-      await expect(video.locator('source').first()).toBeAttached()
-      await expect(video).toHaveJSProperty('paused', true)
-      await expect(video).toHaveJSProperty('playsInline', true)
-      const bounds = (await video.boundingBox())!
-      await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
-      await expect(video).toHaveJSProperty('videoWidth', 1280)
-      await expect(video).toHaveJSProperty('duration', 12)
-      await expect(video).toHaveJSProperty('paused', false)
-      await expect(page.locator(':fullscreen')).toHaveCount(0)
-      await film.locator('.film-toggle').tap()
-      await expect(video).toHaveJSProperty('paused', true)
-    }
-  } finally {
-    await page.close()
+    await expect(page.locator('input[type=range], [role=slider]')).toHaveCount(0)
+    if (path !== '/lab') await expect(page.locator('#interface + #notes + .next')).toBeVisible()
   }
 })

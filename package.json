@@ -8,16 +8,26 @@
     "start": "next start",
     "lint": "next lint",
     "test": "playwright test",
+    "seo:check": "playwright test tests/search.spec.ts --workers=1 --timeout=120000",
+    "seo:live": "SEO_CHECK_ORIGIN=https://www.stavio.dev npm run seo:check -- --max-failures=1",
+    "seo:notify": "node scripts/indexnow.mjs",
     "predev": "node scripts/try-on-runtime.mjs",
-    "prebuild": "node scripts/try-on-runtime.mjs"
+    "prebuild": "node scripts/try-on-runtime.mjs && node scripts/indexnow.mjs --prepare"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@litertjs/core": "2.6.0",
     "framer-motion": "^12.23.26",
     "next": "^14.2.0",
+    "nodemailer": "^11.4.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "react-icons": "^5.7.0",
     "three": "^0.188.0",
     "web-vitals": "^5.1.0"
   },

@@ -22,8 +22,7 @@ export default function ProjectIndex() {
       let nearest = Infinity
       let next = 0
       items.forEach((item, i) => {
-        // Switching between the Rings app and gym CRM replaces the video node.
-        const media = item?.querySelector('video')
+        const media = item?.querySelector('.product-art')
         if (!media) return
         const { top, height } = media.getBoundingClientRect()
         const distance = Math.abs(top + height / 2 - centre)
@@ -54,6 +53,7 @@ export default function ProjectIndex() {
       }}
     >
       <nav aria-label="Jump to project" className="project-index">
+        <div className="index-label">Jump to project</div>
         {projects.map((item, i) => (
           <Link
             onMouseEnter={() => show(i)}

@@ -1,0 +1,14 @@
+.spatial-canvas,
+.still-screen {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.spatial-canvas:not([data-live]),
+.still-screen:has(+ [data-live]) {
+  visibility: hidden;
+}

@@ -1,31 +1,42 @@
 import Link from 'next/link'
-import { profile, socials } from '@/constants'
-import { Arrow, Wordmark } from './Shared'
+import { PageAnchor } from './RingsEdition'
+import SocialLinks from './SocialLinks'
+import { profile } from '@/constants'
+import { pages } from '@/lib/seo.config'
+import { visitDelivery } from '@/lib/visit-config'
+import VisitPrivacy from './VisitPrivacy'
+import { Arrow, LogoMark, WhatsAppLink } from './Shared'
+
 export default function Footer() {
+  const delivery = visitDelivery()
   return (
-    <footer className="wrap">
-      <div className="end">
-        <Wordmark />
-        <a href={'mailto:' + profile.email}>{profile.email}</a>
-        <div>
-          {socials.map(([name, href]) => (
-            <a target="_blank" rel="noreferrer" key={name} href={href}>
-              {name} <Arrow />
+    <footer className="site-footer" id="footer">
+      <div className="wrap footer-grid">
+        <div className="footer-identity">
+          <div className="fine">
+            <LogoMark />
+            <span>{profile.name}</span>
+          </div>
+          <div className="footer-direct">
+            <a className="footer-email" href={'mailto:' + profile.email}>
+              {profile.email}
             </a>
-          ))}
+            <WhatsAppLink />
+          </div>
         </div>
-        <Link href="#top" className="circle" aria-label="Back to top">
-          <Arrow dir="top" />
-        </Link>
+        <SocialLinks />
+        <div className="footer-controls">
+          <Link className="footer-actions" href="/contact">
+            Get in touch <Arrow />
+          </Link>
+          <PageAnchor target="top" className="to-top" label="Back to top">
+            <Arrow dir="top" />
+          </PageAnchor>
+        </div>
       </div>
-      <div className="fine">
-        <span>
-          © {new Date().getFullYear()} {profile.name}
-        </span>
-        <Link href="/">
-          Home <Arrow />
-        </Link>
-      </div>
+      {delivery && (
+        <VisitPrivacy routes={pages.map(({ path }) => path)} telegram={Boolean(delivery.bot)} />
+      )}
     </footer>
   )
 }

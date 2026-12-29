@@ -1,175 +1,220 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
-import Image from 'next/image'
-import { Arrow } from './Shared'
 
-const booking = [
-  [
-    'Experience',
-    'Before confirming Yoga Flow, a member can check the studio, add extras and see the cost in credits.',
-  ],
-  [
-    'Mobile interface',
-    'The app needs to keep the selected session in view while it waits for confirmation. A second tap should never make a second booking.',
-  ],
-  [
-    'Services',
-    'The booking service checks membership and capacity. A full session needs a clear response so the member can pick another time.',
-  ],
-  [
-    'Data',
-    'A seat and a credit balance change together. I’d record both changes in one transaction so a failed booking leaves both untouched.',
-  ],
-  [
-    'Integrations',
-    'Check-in connects the booking to the gym. QR and NFC give members two ways to identify themselves at the door.',
-  ],
-  [
-    'Testing',
-    'I use Jest and Playwright to check the behavior of a feature across services and screens. A class with one remaining seat is a useful test case.',
-  ],
-  [
-    'Delivery',
-    'Server changes and store releases move at different speeds. Older app versions still need to book classes during a rollout.',
-  ],
+import { useState, type PointerEvent } from 'react'
+import { FiArrowRight, FiMinus, FiPlus, FiRotateCcw } from 'react-icons/fi'
+import './session-pass.css'
+
+const sessions = [
+  {
+    name: 'Morning Yoga',
+    trainer: 'Sara Al-Qahtani',
+    studio: 'Studio A',
+    city: 'Riyadh',
+    date: 'Mon 28 Dec',
+    hour: '9 AM',
+    price: 345,
+  },
+  {
+    name: 'Evening Spin',
+    trainer: 'Tariq Sabbagh',
+    studio: 'Spin room',
+    city: 'Jeddah',
+    date: 'Tue 29 Dec',
+    hour: '7 PM',
+    price: 460,
+  },
 ]
-export default function Architecture() {
-  const mount = useRef<HTMLDivElement>(null)
-  const [index, setIndex] = useState(0)
-  const interacted = useRef(false)
-  const [ready, setReady] = useState(false)
-  const reduce = useReducedMotion()
-  const select = useRef<(i: number) => void>()
-  const choose = useCallback((i: number) => {
-    interacted.current = true
-    setIndex(i)
-    select.current?.(i)
-  }, [])
-  useEffect(() => {
-    const host = mount.current!
-    let gone = false,
-      dispose: (() => void) | undefined
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        io.disconnect()
-        import('@/lib/device')
-          .then(({ device }) => {
-            if (gone) return
-            const scene = device(host, !!reduce, () => setReady(false), choose)
-            select.current = scene.select
-            dispose = scene.dispose
-            if (interacted.current) scene.select(Number(host.dataset.index))
-            setReady(true)
-          })
-          .catch(() => {
-            if (!gone) setReady(false)
-          })
-      },
-      { rootMargin: '250px' },
-    )
-    io.observe(host)
-    return () => {
-      gone = true
-      io.disconnect()
-      dispose?.()
-      select.current = undefined
-    }
-  }, [reduce, choose])
+const extras = [
+  { name: 'Protein shake', price: 173 },
+  { name: 'Towel and locker kit', price: 58 },
+]
+const balance = 600
+const format = (n: number) => (n / 100).toFixed(2)
+
+function tilt(event: PointerEvent<HTMLDivElement>) {
+  if (
+    event.pointerType !== 'mouse' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+    return
+  const stage = event.currentTarget
+  const rect = stage.getBoundingClientRect()
+  stage.style.setProperty('--yaw', ((event.clientX - rect.left) / rect.width - 0.5) * 16 + 'deg')
+  stage.style.setProperty('--pitch', (0.5 - (event.clientY - rect.top) / rect.height) * 14 + 'deg')
+}
+
+function Pass({ index, booked, items }: { index: number; booked: boolean; items: number[] }) {
+  const session = sessions[index]
   return (
-    <Layers index={index} choose={choose} layers={booking}>
-      <div className="device" data-index={index} ref={mount} aria-hidden="true">
-        {!ready && (
-          <Image
-            src="/assets/rings/iphone/book.webp"
-            width={994}
-            height={2050}
-            unoptimized
-            alt=""
-          />
-        )}
+    <div
+      className="pass-desk"
+      onPointerMove={tilt}
+      onPointerLeave={(e) => {
+        e.currentTarget.style.removeProperty('--yaw')
+        e.currentTarget.style.removeProperty('--pitch')
+      }}
+    >
+      <div
+        className="member-pass"
+        data-issued={booked}
+        data-session={index}
+        key={index + '-' + booked}
+      >
+        <div className="pass-print">
+          <svg
+            className="pass-pattern"
+            viewBox="0 0 410 280"
+            aria-hidden="true"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            {Array.from({ length: 46 }, (_, i) => (
+              <ellipse
+                key={i}
+                cx={index ? 304 : 322}
+                cy={index ? 137 : 132}
+                rx={index ? 120 : 136}
+                ry={index ? 58 + i : 39 + i * 0.9}
+                transform={`rotate(${index ? i * 4 : 38 + i * 1.8} ${index ? 304 : 322} ${index ? 137 : 132})`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.15"
+              />
+            ))}
+          </svg>
+          <div className="pass-heading">
+            <span className="pass-logo" role="img" aria-label="Rings" />
+            <span>{booked ? 'Confirmed' : 'Preview'}</span>
+          </div>
+          <div>
+            <div className="pass-place">
+              {session.city} · {session.studio}
+            </div>
+            <b>
+              {session.name.split(' ')[0]} <br />
+              {session.name.split(' ')[1]}
+            </b>
+          </div>
+        </div>
+        <div className="pass-stub">
+          <div>
+            <b>{session.date}</b>
+            <b>{session.hour} · 60 min</b>
+          </div>
+          <div>
+            <span>{session.trainer}</span>
+            <span>
+              {items.length === 0
+                ? 'Class only'
+                : items.length === 2
+                  ? 'Shake + kit'
+                  : items[0] === 0
+                    ? 'Shake'
+                    : 'Kit'}
+            </span>
+          </div>
+        </div>
       </div>
-    </Layers>
+    </div>
   )
 }
 
-export function Layers({
-  index,
-  choose,
-  layers,
-  children,
-  className = '',
-}: {
-  index: number
-  choose: (index: number) => void
-  layers: string[][]
-  children: React.ReactNode
-  className?: string
-}) {
-  const stage = useRef<HTMLDivElement>(null)
-
-  function chooseFromStage(i: number) {
-    choose(i)
-    const element = stage.current
-    if (!element || !window.matchMedia('(max-width: 700px)').matches) return
-    const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
-    if (element.getBoundingClientRect().top < headerBottom) {
-      element.scrollIntoView({ block: 'start', behavior: 'instant' })
-    }
-  }
-
+export default function Architecture() {
+  const [index, setIndex] = useState(0)
+  const [items, setItems] = useState<number[]>([])
+  const [booked, setBooked] = useState(false)
+  const session = sessions[index]
+  const cost = session.price + items.reduce((sum, i) => sum + extras[i].price, 0)
+  const left = balance - cost
   return (
-    <div className="breakdown">
-      <div className={'device-stage ' + className} ref={stage}>
-        {children}
-        <div className="layer-switch">
-          <span className="layer-current" aria-live="polite">
-            <small>
-              0{index + 1} / 0{layers.length}
-            </small>{' '}
-            {layers[index][0]}
-          </span>
-          <button
-            aria-label="Previous layer"
-            onClick={() => chooseFromStage((index + layers.length - 1) % layers.length)}
-          >
-            <Arrow dir="left" />
-          </button>
-          <select
-            className="layer-picker"
-            aria-label="Booking layer"
-            value={index}
-            onChange={(event) => chooseFromStage(Number(event.target.value))}
-          >
-            {layers.map(([label], i) => (
-              <option key={label} value={i}>
-                {i + 1} / {layers.length} · {label}
-              </option>
-            ))}
-          </select>
-          <button aria-label="Next layer" onClick={() => chooseFromStage((index + 1) % layers.length)}>
-            <Arrow dir="right" />
-          </button>
+    <div className="booking-lab">
+      <Pass index={index} items={items} booked={booked} />
+      <div className="booking-sheet">
+        <div className="booking-wallet">
+          <span>Demo wallet</span>
+          <b>{format(booked ? left : balance)} credits</b>
         </div>
-      </div>
-      <div className="layers">
-        {layers.map(([title, text], i) => (
-          <div key={title}>
-            <button
-              onClick={() => choose(i)}
-              aria-expanded={index === i}
-              aria-controls={'layer-' + i}
-            >
-              <small>0{i + 1}</small>
-              {title}
-              <span aria-hidden="true">{index === i ? '●' : '+'}</span>
-            </button>
-            <p hidden={index !== i} id={'layer-' + i} className="rise">
-              {text}
+        {booked ? (
+          <div className="booking-success" role="status">
+            <h3>You’re booked.</h3>
+            <p>
+              {session.name} with {session.trainer} in {session.city}. Arrive at {session.studio}{' '}
+              before {session.hour} on {session.date}.
             </p>
+            <div className="booking-ledger">
+              <span>Credits used</span>
+              <b>{format(cost)}</b>
+            </div>
           </div>
-        ))}
+        ) : (
+          <>
+            <div className="booking-sessions" role="group" aria-label="Choose a class">
+              {sessions.map((s, i) => (
+                <button key={s.name} aria-pressed={i === index} onClick={() => setIndex(i)}>
+                  <b>{s.name}</b>
+                  <span>
+                    {s.date} · {s.hour}
+                  </span>
+                  <span>
+                    {s.city} · {format(s.price)} credits
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div role="group" aria-label="Optional extras" className="booking-extras">
+              {extras.map(({ name, price }, i) => {
+                const added = items.includes(i)
+                return (
+                  <button
+                    key={i}
+                    aria-label={(added ? 'Remove ' : 'Add ') + name.toLowerCase()}
+                    aria-pressed={added}
+                    onClick={() => setItems(added ? items.filter((id) => id !== i) : [...items, i])}
+                  >
+                    <span>{name}</span>
+                    <span>+{format(price)}</span>
+                    {added ? <FiMinus /> : <FiPlus />}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="booking-cost" aria-live="polite">
+              <div className="booking-ledger">
+                <span>Total incl. VAT</span>
+                <strong>{format(cost)} credits</strong>
+              </div>
+              <div data-short={left < 0}>
+                {left < 0
+                  ? `Short by ${format(-left)} credits. Remove an extra to book.`
+                  : `${format(left)} credits left after booking`}
+              </div>
+            </div>
+          </>
+        )}
+        <button
+          className="booking-commit"
+          data-cancel={booked}
+          disabled={left < 0}
+          onClick={(e) => {
+            const lab = e.currentTarget.closest('.booking-lab')
+            setBooked(!booked)
+            if (booked || !lab) return
+            requestAnimationFrame(() => {
+              const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
+              if (lab.getBoundingClientRect().top < header)
+                lab.scrollIntoView({ block: 'start', behavior: 'instant' })
+            })
+          }}
+        >
+          {booked ? (
+            <>
+              Cancel and refund {format(cost)} credits <FiRotateCcw />
+            </>
+          ) : (
+            <>
+              Confirm booking <FiArrowRight />
+            </>
+          )}
+        </button>
       </div>
     </div>
   )

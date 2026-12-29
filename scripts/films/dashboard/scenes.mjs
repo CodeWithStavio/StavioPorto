@@ -246,18 +246,11 @@ export function draw(context, slug, time) {
     rect(0, edge, 960, 16, accent)
   }
 }
-function gauge(x, y, p, ar) {
+function gauge(x, y, p) {
   group(() => {
     c.translate(x, y)
     rect(0, 0, 410, 343, white, 23)
-    label(
-      ar ? 'نسبة نجاح مزامنة أمر البيع' : 'Sales-order sync rate',
-      ar ? 382 : 28,
-      53,
-      28,
-      ink,
-      ar ? 'right' : 'left',
-    )
+    label('Sales order sync rate', 28, 53, 28, ink)
     for (let j = 0; j <= 36; j++) {
       let a = pi + (pi * j) / 36
       let r = j % 6 === 0 ? 161 : 155
@@ -274,7 +267,7 @@ function gauge(x, y, p, ar) {
     arc(205, 244, 125, pi, pi, 24, '#e1e7f2')
     arc(205, 244, 125, pi, p * pi * 0.9796, 24, gradient(70, 0, 330, 0, blue, green))
     group(() => label('97.96%', 205, 245, 48, ink, 'center'), ease(p, 0.38, 0.55))
-    label(ar ? 'نجح 4,359 من أصل 4,450' : '4,359 of 4,450', 205, 309, 27, '#445276', 'center', 650)
+    label('4,359 of 4,450', 205, 309, 27, '#445276', 'center', 650)
   })
 }
 function two(scene, t) {
@@ -282,11 +275,11 @@ function two(scene, t) {
   for (let i = 0; i < 11; i++) line(310 + i * 50, 540, 620 + i * 50, 0, 1, '#ffffff14')
   if (scene === 0) {
     label('Two Connect', 55, 101, 63)
-    label('تقارير الإدارة', 902, 96, 39, white, 'right')
-    gauge(54, 149, 0.24 + 0.76 * ease(t, 0.04, 1.3), true)
+    label('Weekly report', 902, 96, 36, white, 'right')
+    gauge(54, 149, 0.24 + 0.76 * ease(t, 0.04, 1.3))
     rect(490, 149, 416, 343, white, 23)
-    label('الطلبات حسب اليوم', 878, 201, 30, ink, 'right')
-    label('4,534', 875, 273, 56, ink, 'right')
+    label('Daily orders', 518, 201, 30, ink)
+    label('4,534', 518, 273, 56, ink)
     for (let i = 0; i < 3; i++) line(518, 307 + i * 58, 875, 307 + i * 58, 1, '#d7dfee')
     group(() => {
       c.beginPath()
@@ -334,14 +327,22 @@ function two(scene, t) {
       label('LAMP-042', 163, 435, 49, ink)
     }, q)
   } else {
-    const p = ease(t, 0, 0.98),
-      q = ease(t, 0.42, 1.1)
-    label('English', 54, 103, 54)
-    label('العربية', 904, 101, 58, white, 'right')
-    line(311, 82, 675, 82, 2, '#ffffff55')
-    dot(312 + 362 * ease(t, 0.35, 1.76), 82, 7, '#acf4f7')
-    group(() => gauge(54, 146 + 28 * (1 - p), 0.12 + 0.88 * p, false), 0.5 + 0.5 * p)
-    group(() => gauge(496, 146 + 28 * (1 - q), 0.12 + 0.88 * q, true), 0.5 + 0.5 * q)
+    label('Item mapping', 54, 96, 57)
+    label('ZID-72654', 905, 88, 32, '#c1d9ff', 'right')
+    rect(54, 139, 852, 350, white, 22)
+    label('Store SKU', 100, 212, 30, '#4e5974')
+    label('LAMP-042', 100, 278, 51, ink)
+    label('NetSuite item', 541, 212, 30, '#4e5974')
+    const p = ease(t, 0.2, 0.75)
+    line(390, 258, 390 + p * 103, 258, 4, blue)
+    dot(390 + p * 103, 258, 7, blue)
+    group(() => label('No match', 541, 278, 51, '#ba1737'), p)
+    group(() => {
+      c.translate(0, 12 * (1 - ease(t, 0.95, 0.6)))
+      rect(94, 327, 772, 120, '#edf0ff', 14)
+      label('Retry blocked', 123, 376, 34, blue)
+      label('Link the SKU before retrying the invoice.', 123, 419, 29, ink, 'left', 600)
+    }, ease(t, 0.95, 0.6))
   }
 }
 function ee(scene, t) {

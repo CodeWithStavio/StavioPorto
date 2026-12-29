@@ -1,9 +1,8 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { Studio, Exhibit } from './stage'
 
 // A shelf with a head-on reading plane for inspecting product screens.
-export function screens(images: HTMLImageElement[], phone: boolean) {
+export function screens(images: HTMLImageElement[]) {
   return ({ scene, paint, canvas }: Studio): Exhibit => {
     const group = new T.Group()
     scene.add(group, new T.HemisphereLight(0xfffaf4, 0x535363, 1.65))
@@ -22,31 +21,28 @@ export function screens(images: HTMLImageElement[], phone: boolean) {
       textures.push(texture)
       const width = (2 * img.naturalWidth) / img.naturalHeight
       const card = new T.Group()
-      if (phone) {
-        // A rounded phone back must stay inside the cutout corners.
-        const shape = new T.Shape()
-        const x = width / 2,
-          y = 1,
-          r = 0.145
-        shape.moveTo(-x + r, -y)
-        shape.lineTo(x - r, -y)
-        shape.absarc(x - r, -y + r, r, -Math.PI / 2, 0)
-        shape.lineTo(x, y - r)
-        shape.absarc(x - r, y - r, r, 0, Math.PI / 2)
-        shape.lineTo(-x + r, y)
-        shape.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI)
-        shape.lineTo(-x, -y + r)
-        shape.absarc(-x + r, -y + r, r, Math.PI, 1.5 * Math.PI)
-        const shell = new T.ExtrudeGeometry(shape, {
-          depth: 0.07,
-          bevelSize: 0.008,
-          bevelThickness: 0.008,
-          bevelSegments: 2,
-        })
-        shell.translate(0, 0, -0.04)
-        card.add(new T.Mesh(shell, rail))
-      } else
-        card.add(new T.Mesh(new RoundedBoxGeometry(width + 0.025, 2.025, 0.095, 3, 0.046), rail))
+      // A rounded phone back must stay inside the cutout corners.
+      const shape = new T.Shape()
+      const x = width / 2,
+        y = 1,
+        r = 0.145
+      shape.moveTo(-x + r, -y)
+      shape.lineTo(x - r, -y)
+      shape.absarc(x - r, -y + r, r, -Math.PI / 2, 0)
+      shape.lineTo(x, y - r)
+      shape.absarc(x - r, y - r, r, 0, Math.PI / 2)
+      shape.lineTo(-x + r, y)
+      shape.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI)
+      shape.lineTo(-x, -y + r)
+      shape.absarc(-x + r, -y + r, r, Math.PI, 1.5 * Math.PI)
+      const shell = new T.ExtrudeGeometry(shape, {
+        depth: 0.07,
+        bevelSize: 0.008,
+        bevelThickness: 0.008,
+        bevelSegments: 2,
+      })
+      shell.translate(0, 0, -0.04)
+      card.add(new T.Mesh(shell, rail))
       const panel = new T.Mesh(
         new T.PlaneGeometry(width, 2),
         new T.MeshBasicMaterial({ map: texture, alphaTest: 0.45 }),
@@ -54,7 +50,7 @@ export function screens(images: HTMLImageElement[], phone: boolean) {
       panel.position.z = 0.05
       card.add(panel)
       group.add(card)
-      return { card, panel, width }
+      return { card, panel }
     })
     let position = 0,
       target = 0,
@@ -96,23 +92,14 @@ export function screens(images: HTMLImageElement[], phone: boolean) {
           position = target = T.MathUtils.euclideanModulo(target, cards.length)
         }
         const current = position + dragOffset
-        // A spread of three phones, or one full-width desktop. Keep the reading
-        // plane square to the viewer and leave the side screens legible.
-        const size = phone ? Math.min(0.94, ratio / 1.38) : 1
+        const size = Math.min(0.94, ratio / 1.38)
         group.scale.setScalar(size)
-        cards.forEach(({ card, panel, width }, index) => {
+        cards.forEach(({ card, panel }, index) => {
           let offset = index - current
           offset -= Math.round(offset / cards.length) * cards.length
           const distance = Math.abs(offset)
-          card.visible = distance < (phone ? 1.5 : 1)
+          card.visible = distance < 1.5
           if (!card.visible) return
-          if (!phone) {
-            const fit = Math.min(0.94, (ratio * 1.88) / width)
-            card.position.set(offset * ratio * 2.08, 0, -distance)
-            card.rotation.y = -offset * 0.22
-            card.scale.setScalar(fit * (1 - 0.1 * distance))
-            return
-          }
           // Recede behind the front device as the trio wraps around.
           const side = Math.min(1, distance)
           const x = distance <= 1 ? distance : 3 - 2 * distance

@@ -1,8 +1,11 @@
 'use client'
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
+import MacBook from '../MacBook'
+import ToolList from '@/components/ToolList'
 import Link from 'next/link'
 import type { Edition, Project } from '@/constants'
+import { screenBase } from '@/lib/screen-assets'
 import { projectColor } from '@/lib/project-colors'
 import { Arrow } from '../Shared'
 import Canvas from './Canvas'
@@ -12,21 +15,14 @@ import './browser.css'
 const wrap = (index: number, total: number) => (index + total) % total
 
 function source(edition: Edition, index: number, thumbnail = false) {
-  const section = thumbnail
-    ? edition.portrait
-      ? 'iphone-thumbnails'
-      : 'thumbnails'
-    : edition.portrait
-      ? 'iphone'
-      : 'screens'
-  return '/assets/' + edition.folder + '/' + section + '/' + edition.shots[index][0] + '.webp'
+  return screenBase(edition, thumbnail ? 'thumbnail' : 'preview') + edition.shots[index][0] + '.webp'
 }
 
 function tint(slug: string) {
   return { '--project-ink': projectColor(slug) } as CSSProperties
 }
 
-function Screens({ edition, index }: { edition: Edition; index: number }) {
+function PhoneScreens({ edition, index }: { edition: Edition; index: number }) {
   // Animate smaller textures. At rest the browser paints the original at device resolution.
   const paths = useMemo(() => edition.shots.map((_, i) => source(edition, i, true)), [edition])
   const load = useMemo(
@@ -42,32 +38,31 @@ function Screens({ edition, index }: { edition: Edition; index: number }) {
           }),
         ),
       ])
-      return module.screens(images, !!edition.portrait)
+      return module.screens(images)
     },
-    [paths, edition],
+    [paths],
   )
   return (
     <>
-      {edition.portrait &&
-        [-1, 1].map((dir) => (
-          <Image
-            key={dir}
-            unoptimized
-            src={paths[wrap(index + dir, paths.length)]}
-            width={524}
-            height={1080}
-            alt=""
-            draggable={false}
-            className={'shelf-side ' + (dir < 0 ? 'before' : 'after')}
-          />
-        ))}
+      {[-1, 1].map((dir) => (
+        <Image
+          key={dir}
+          unoptimized
+          src={paths[wrap(index + dir, paths.length)]}
+          width={edition.storeListing ? 608 : 524}
+          height={1080}
+          alt=""
+          draggable={false}
+          className={'shelf-side ' + (dir < 0 ? 'before' : 'after')}
+        />
+      ))}
       <Image
         key={edition.shots[index][0]}
         unoptimized
         draggable={false}
         src={source(edition, index)}
-        width={edition.portrait ? 994 : 2400}
-        height={edition.portrait ? 2050 : 1350}
+        width={edition.storeListing ? 1080 : 1432}
+        height={edition.storeListing ? 1920 : 2964}
         alt={edition.shots[index][1]}
         className="still-screen"
       />
@@ -131,7 +126,8 @@ function ScreenShelf({
           const diff = e.clientX - drag.current
           const rect = e.currentTarget.getBoundingClientRect()
           const fraction = (e.clientX - rect.x) / rect.width
-          const side = edition.portrait ? 0.5 - (0.23 * rect.height) / rect.width : 0
+          const halfWidth = edition.storeListing ? 0.264 : 0.23
+          const side = edition.portrait ? 0.5 - (halfWidth * rect.height) / rect.width : 0
           drag.current = undefined
           if (Math.abs(diff) > 36) step(diff > 0 ? -1 : 1)
           else if (Math.abs(diff) > 8) return
@@ -140,7 +136,19 @@ function ScreenShelf({
           else original.current?.click()
         }}
       >
-        <Screens edition={edition} index={shot} />
+        {edition.portrait ? (
+          <PhoneScreens edition={edition} index={shot} />
+        ) : (
+          <MacBook product={edition.folder}>
+            <Image
+              unoptimized
+              fill
+              src={source(edition, shot)}
+              alt={edition.shots[shot][1]}
+              draggable={false}
+            />
+          </MacBook>
+        )}
       </div>
       <div className="shelf-controls">
         <div className="shelf-caption" aria-live="polite" aria-atomic="true">
@@ -365,7 +373,9 @@ function Viewer({
                   width={620}
                   height={520}
                 />
-                <figcaption>{item.tools.slice(0, 3).join('  ·  ')}</figcaption>
+                <figcaption>
+                  <ToolList tools={item.tools.slice(0, 3)} />
+                </figcaption>
               </figure>
             ) : (
               <div className="text-cover">{item.subject}</div>
@@ -388,7 +398,8 @@ function Viewer({
                 (edition?.folder === 'rings-crm' ? '#gym-crm-interface' : '#interface')
               }
             >
-              Try demo <Arrow />
+              {edition?.folder === 'rings-crm' ? 'Explore report' : 'Try demo'}{' '}
+              <Arrow dir="right" />
             </Link>
           </div>
         </div>
@@ -426,7 +437,7 @@ export default function ProjectBrowser({
             <IndexObject folder={edition?.folder ?? item.slug} />
           </span>
           <span className="preview-label">
-            {item.title} <Arrow />
+            <span>Preview</span> {item.title} <Arrow />
           </span>
         </button>
       ) : (

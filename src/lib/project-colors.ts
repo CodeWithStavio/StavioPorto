@@ -14,3 +14,22 @@ export const inlays: Record<string, number> = {
 export function projectColor(slug: string) {
   return '#' + (inlays[slug] ?? inlays.rings).toString(16).padStart(6, '0')
 }
+
+// Selected work keeps its color in the artwork and lighting.
+const archiveAccents: Record<string, string> = {
+  gatecar: '#ff9057',
+  acelounge: '#8de4ff',
+  divvy: '#a5c6ff',
+  wave: '#ffbd59',
+  fuse: '#ff995d',
+}
+
+export function projectPalette(slug: string) {
+  const accent = archiveAccents[slug] ?? 'var(--fg)'
+  return {
+    '--project-color': projectColor(slug),
+    '--action-color': accent,
+    '--action-text': 'var(--bg)',
+    '--action-link': accent,
+  }
+}
