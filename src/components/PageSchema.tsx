@@ -5,7 +5,7 @@ const person = {
   '@type': 'Person',
   '@id': absolute('/#person'),
   name: profile.name,
-  alternateName: home.name,
+  alternateName: [home.name, profile.github, profile.fullName],
   url: absolute(about.path),
   image: absolute(profile.portrait),
   mainEntityOfPage: { '@id': absolute(about.path) + '#webpage' },

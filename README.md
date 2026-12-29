@@ -1,6 +1,12 @@
 # Stavio
 
-Mustafa Alhassny’s portfolio runs on Next.js App Router, React, Framer Motion and Three.js.
+[Mustafa Alhassny’s portfolio](https://www.stavio.dev/) runs on Next.js App Router, React, Framer Motion and Three.js. I’m [Mustafa Ayman Alhassny](https://www.stavio.dev/about), known as Stavio online and CodeWithStavio on GitHub.
+
+## Engineering notes
+
+- [Testing Android Back and iOS gestures in Head2Toes](https://www.stavio.dev/expertise/cross-platform#engineering-note)
+- [Deciding when to retry a NetSuite invoice sync in Two Connect](https://www.stavio.dev/expertise/full-stack#engineering-note)
+- [Estimating the manual review workload from FUSE’s precision and recall](https://www.stavio.dev/expertise/ai-machine-learning#engineering-note)
 
 ## Development
 
@@ -62,4 +68,6 @@ The canonical origin defaults to `https://www.stavio.dev`. Page metadata, struct
 
 For a temporary public preview, set `SOCIAL_PREVIEW_ORIGIN` to the tunnel’s HTTPS origin in `.env.production.local` and rebuild. This only changes social links and image URLs. Remove the override when the tunnel stops and rebuild before serving production. A new query string on a shared page, such as `?preview=studio`, can help refresh a cached card.
 
-After deployment, verify the canonical host in Google Search Console and Bing Webmaster Tools, submit `https://www.stavio.dev/sitemap.xml` and inspect representative pages. Verification tags can be configured through the variables in `.env.example`. Check that hosting rules allow search crawlers to fetch the HTML, scripts and images.
+Keep the Google Search Console verification HTML file in `public/` when deploying. The URL-prefix property is `https://www.stavio.dev/` and the sitemap is [sitemap.xml](https://www.stavio.dev/sitemap.xml). Run `npm run seo:live` after release to check the public pages, ownership file and sitemap.
+
+The build publishes a dedicated IndexNow proof file. To rotate the public key, set `INDEXNOW_KEY` to the same new value locally and in production and rebuild. Run `npm run seo:notify -- /about` to check a changed page, then add `--submit` after the double dash to notify participating search engines. Google indexing is handled separately through Search Console.

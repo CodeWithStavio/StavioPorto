@@ -14,6 +14,8 @@ export function GET() {
     '',
     '> ' + profile.title + '. ' + profile.bio,
     '',
+    'Full name — ' + profile.fullName + '. GitHub — ' + profile.github + '.',
+    '',
     '## Portfolio',
     ...pages.filter((p) => !p.parent).map(entry),
     '',

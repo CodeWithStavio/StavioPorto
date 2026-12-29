@@ -3,7 +3,8 @@ import { readdir, readFile, unlink, writeFile } from 'node:fs/promises'
 
 // The build only prepares proof of ownership. Sending URLs is a separate release step.
 env.loadEnvConfig(process.cwd())
-const key = process.env.INDEXNOW_KEY?.trim()
+// This public value is served verbatim at the canonical host. It is not a credential.
+const key = process.env.INDEXNOW_KEY?.trim() || 'cbf4721a6d79e6141ca3cbe4e1b6a70d'
 const args = process.argv.slice(2)
 const origin = 'https://www.stavio.dev'
 const filename = key ? 'indexnow-' + key + '.txt' : ''

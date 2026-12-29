@@ -1,5 +1,7 @@
 export const profile = {
   name: 'Mustafa Alhassny',
+  fullName: 'Mustafa Ayman Alhassny',
+  github: 'CodeWithStavio',
   title: 'Tech Lead & Full-Stack Engineer',
   portrait: '/assets/Me.webp',
   email: 'contact@stavio.dev',
@@ -10,7 +12,7 @@ export const profile = {
 }
 export const socials = [
   ['LinkedIn', 'https://www.linkedin.com/in/mustafaalhassny'],
-  ['GitHub', 'https://github.com/CodeWithStavio'],
+  ['GitHub', 'https://github.com/' + profile.github],
   ['Instagram', 'https://www.instagram.com/mustafa_alhasan_'],
 ]
 
@@ -478,6 +480,19 @@ export const expertise = [
     name: 'Full-stack engineering',
     title: 'Full-stack developer with React and NestJS',
     text: 'I build dashboards and APIs for retail, education and fleet operations. My work spans React, NestJS and automated deployments on self-hosted runners.',
+    note: {
+      project: 'two-connect',
+      title: 'When is it safe to retry an invoice sync?',
+      intro:
+        'In Two Connect, I bring the order history from Zid, Omniful and NetSuite into one view. Consider a shipment that left the warehouse but has no invoice in the dashboard. The last response from NetSuite changes what I’d do next.',
+      steps: [
+        ['Missing SKU', 'Match the rejected line to the item in the store order. Fix the product mapping before retrying the invoice. Sending the same SKU again will fail for the same reason.'],
+        ['Timeout', 'A timeout leaves the outcome unknown. Look up the invoice by its external reference in NetSuite before sending a second request.'],
+        ['Invoice already exists', 'Compare its lines and totals with the order. If they match, reconcile the local status and keep the original invoice number.'],
+      ],
+      takeaway:
+        'I want the operator to see the last confirmed step, the rejected item and the destination reference together. That’s enough to distinguish a data correction from a duplicate billing risk.',
+    },
     examples: [
       {
         slug: 'two-connect',
@@ -502,6 +517,19 @@ export const expertise = [
     name: 'Mobile development',
     title: 'React Native and Expo developer',
     text: 'I build React Native apps for iOS and Android with Expo. I’ve led a team of five developers and managed releases on the App Store and Google Play.',
+    note: {
+      project: 'head2toes',
+      title: 'Testing the Back button in a React Native store',
+      intro:
+        'In Head2Toes, sign-in and onboarding share a stack. The store has five tabs, with another stack inside Profile. I use three short journeys to check which screen should own the navigation history.',
+      steps: [
+        ['Sign in, then go back', 'After sign-in, press Android Back from the first store screen. If the password form returns, the signed-out stack is still reachable. I’d check the authentication boundary first.'],
+        ['Open an address', 'From Profile, open a saved address and go back. The previous Profile screen should return in the same tab. If Home appears, a parent navigator handled the action.'],
+        ['Switch tabs mid-edit', 'Start editing an address, visit the store and return to Profile. Check whether the edit survived. Repeat with the iOS back gesture to distinguish switching tabs from leaving the editor.'],
+      ],
+      takeaway:
+        'The test I care about is where the shopper lands and what they have to type again. A screenshot of the destination alone misses both failures.',
+    },
     examples: [
       {
         slug: 'rings',
@@ -526,6 +554,19 @@ export const expertise = [
     name: 'Applied AI',
     title: 'Applied AI and machine learning projects',
     text: 'At Arab International University, I built a deepfake news detector and trained a payment fraud model. Both projects put the results in a mobile app.',
+    note: {
+      project: 'fuse',
+      title: 'What 62% precision means for a fraud review team',
+      intro:
+        'For FUSE, I trained an XGBoost model on 2.7 million transactions. Its evaluation gave 62% precision and 64% recall. To see the workload behind those percentages, start with an illustrative batch containing 100 actual fraud cases.',
+      steps: [
+        ['64 caught', 'Recall uses all fraudulent payments as the denominator. Out of 100, the model would flag 64 and miss 36.'],
+        ['About 103 alerts', 'Precision uses the review queue as the denominator. Divide 64 true alerts by 0.62 to estimate how many payments the team would review.'],
+        ['About 39 false alarms', 'Subtract the 64 confirmed fraud cases from those 103 alerts. The remaining reviews would involve legitimate customers.'],
+      ],
+      takeaway:
+        'I’ve rounded the figures for this example. Before choosing a threshold, I’d compare the value of missed fraud with the time and customer friction each additional review costs.',
+    },
     examples: [
       {
         slug: 'wave',

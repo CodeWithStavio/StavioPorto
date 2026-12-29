@@ -39,9 +39,9 @@ export const about: PageInfo = {
   revised: '2026-12-29',
   name: 'About',
   type: 'ProfilePage',
-  title: 'About Mustafa Alhassny — Engineering experience | Stavio',
+  title: 'About Mustafa Alhassny | Stavio · CodeWithStavio',
   description:
-    'Mustafa Alhassny’s experience leading five developers at Brand in Mark, building Two Connect and shipping mobile apps. View his technical skills and résumé.',
+    'Mustafa Ayman Alhassny, known as Stavio and CodeWithStavio on GitHub, leads mobile and web projects. Explore his engineering experience, projects and résumé.',
 }
 export const work: PageInfo = {
   path: '/work',

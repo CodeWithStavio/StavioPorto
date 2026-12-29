@@ -113,6 +113,11 @@ export default function ProjectPage({ params: { slug } }: Props) {
                 {topic.name} <Arrow dir="right" />
               </Link>
             )}
+            {topic?.note.project === slug && (
+              <Link className="line" href={'/expertise/' + topic.slug + '#engineering-note'}>
+                Read engineering note <Arrow dir="right" />
+              </Link>
+            )}
             {project.links?.map(([name, href]) => (
               <a target="_blank" rel="noreferrer" className="line" key={href} href={href}>
                 {name} <Arrow />

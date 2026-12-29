@@ -39,6 +39,13 @@ test('the public host serves the portfolio and crawler files without maintenance
   }
 })
 
+test('the Search Console verification file stays public on the canonical host', async ({ request }) => {
+  const file = 'google001cdb2211b4945a.html'
+  const response = await request.get('/' + file, { maxRedirects: 0 })
+  expect(response.status()).toBe(200)
+  expect((await response.text()).trim()).toBe('google-site-verification: ' + file)
+})
+
 test('the sitemap, crawler rules and reading index cover the public site', async ({
   request,
   page,
@@ -166,6 +173,8 @@ test.describe('server HTML', () => {
       const person = graph.find((entry: { '@type': string }) => entry['@type'] === 'Person')
       expect(person).toMatchObject({
         name: profile.name,
+        alternateName: expect.arrayContaining(['Stavio', profile.fullName, profile.github]),
+        sameAs: expect.arrayContaining(['https://github.com/' + profile.github]),
         image: origin + profile.portrait,
         url: origin + '/about',
       })
@@ -173,12 +182,27 @@ test.describe('server HTML', () => {
       if (route === '/about') {
         expect(node['@type']).toBe('ProfilePage')
         expect(node.mainEntity['@id']).toBe(person['@id'])
+        await expect(page.locator('.profile-intro')).toContainText(profile.fullName)
+        await expect(page.locator('.profile-intro a[rel~="me"]')).toHaveAttribute(
+          'href', 'https://github.com/' + profile.github,
+        )
       }
       if (route === '/') {
         expect(node.primaryImageOfPage.contentUrl).toBe(person.image)
         await expect(page.locator('link[rel=preload][as=image][href*="rings"]')).toHaveCount(0)
       }
       const topic = expertise.find((e) => route === '/expertise/' + e.slug)
+      if (topic) {
+        const note = page.locator('#engineering-note')
+        await expect(note.locator('h2')).toHaveText(topic.note.title)
+        await expect(note.locator('a[rel="author"]')).toHaveAttribute('href', '/about')
+        await expect(note.locator('dt')).toHaveCount(topic.note.steps.length)
+      }
+      const relatedTopic = expertise.find((e) => route === '/work/' + e.note.project)
+      if (relatedTopic) {
+        const href = '/expertise/' + relatedTopic.slug + '#engineering-note'
+        await expect(page.locator('main a[href="' + href + '"]')).toBeVisible()
+      }
       const expected =
         route === '/'
           ? featured

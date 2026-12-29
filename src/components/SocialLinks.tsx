@@ -12,7 +12,7 @@ export default function SocialLinks() {
           data-network={name}
           href={href}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="me noopener noreferrer"
         >
           <span>{name}</span>
           <Arrow />

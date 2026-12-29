@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { expertise } from '@/constants'
+import { expertise, profile } from '@/constants'
 import { Arrow, PageIntro } from '@/components/Shared'
 import ProjectBrowser from '@/components/spatial/ProjectBrowser'
 import PageSchema from '@/components/PageSchema'
@@ -22,6 +22,7 @@ export function generateMetadata({ params: { slug } }: Props) {
 export default function Expertise({ params: { slug } }: Props) {
   const e = topic(slug)
   const page = expertisePage(e)
+  const { note } = e
   return (
     <div className="wrap expertise-page">
       <PageSchema page={page} />
@@ -51,6 +52,27 @@ export default function Expertise({ params: { slug } }: Props) {
           </Link>
         )}
       </section>
+      <article id="engineering-note" className="engineering-note" aria-labelledby="note-title">
+        <header>
+          <span className="micro">Engineering note</span>
+          <h2 id="note-title">{note.title}</h2>
+          <Link className="line" href="/about" rel="author">
+            {profile.name} <Arrow dir="right" />
+          </Link>
+        </header>
+        <div>
+          <p>{note.intro}</p>
+          <dl>
+            {note.steps.map(([term, explanation]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{explanation}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>{note.takeaway}</p>
+        </div>
+      </article>
     </div>
   )
 }

@@ -23,12 +23,17 @@ export default function About() {
             </h1>
           </div>
           <div>
-            <p>I go by Stavio online. {profile.bio}</p>
+            <p>
+              I’m {profile.fullName}. I go by Stavio online and publish code as{' '}
+              <a href={'https://github.com/' + profile.github} rel="me">{profile.github}</a>.
+              {' '}{profile.bio}
+            </p>
             <p>
               At <Link href="/work/two-connect">Two Connect</Link> I build tools to trace failed
               orders from checkout to warehouse. I also built the student CRM for{' '}
               <Link href="/work/ee-institution">EE-Institution</Link> and led five developers at
-              Brand in Mark.
+              Brand in Mark on <Link href="/work/rings">Rings</Link> and{' '}
+              <Link href="/work/head2toes">Head2Toes</Link>.
             </p>
             <div className="actions">
               <a href="/resume.pdf" className="line" download>
