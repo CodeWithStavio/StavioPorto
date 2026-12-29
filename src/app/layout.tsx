@@ -12,7 +12,6 @@ import './showcase.css'
 import Backdrop from '@/components/spatial/Backdrop'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
-import Analytics from '@/components/Analytics'
 import { url } from '@/lib/seo.config'
 
 export const viewport = { colorScheme: 'dark', themeColor: '#070708' }
@@ -41,7 +40,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <main id="main">{children}</main>
           <Footer />
         </Backdrop>
-        <Analytics />
       </body>
     </html>
   )

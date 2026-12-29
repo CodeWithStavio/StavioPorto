@@ -3,12 +3,13 @@ import { PageAnchor } from './RingsEdition'
 import SocialLinks from './SocialLinks'
 import { profile } from '@/constants'
 import { pages } from '@/lib/seo.config'
-import { visitDelivery } from '@/lib/visit-config'
+import { measurementId, visitDelivery } from '@/lib/visit-config'
 import VisitPrivacy from './VisitPrivacy'
 import { Arrow, LogoMark, WhatsAppLink } from './Shared'
 
 export default function Footer() {
   const delivery = visitDelivery()
+  const analytics = measurementId()
   return (
     <footer className="site-footer" id="footer">
       <div className="wrap footer-grid">
@@ -34,8 +35,13 @@ export default function Footer() {
           </PageAnchor>
         </div>
       </div>
-      {delivery && (
-        <VisitPrivacy routes={pages.map(({ path }) => path)} telegram={Boolean(delivery.bot)} />
+      {(delivery || analytics) && (
+        <VisitPrivacy
+          routes={pages.map(({ path }) => path)}
+          telegram={Boolean(delivery?.bot)}
+          mail={Boolean(delivery?.mailbox)}
+          analytics={analytics}
+        />
       )}
     </footer>
   )

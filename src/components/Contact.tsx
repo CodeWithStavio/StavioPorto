@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { FiMail, FiUser, FiEdit3, FiCopy } from 'react-icons/fi'
 import SentMark from './SentMark'
 import SocialLinks from './SocialLinks'
+import { trackContactSubmit } from './Analytics'
 import { profile } from '@/constants'
 import { Arrow, WhatsAppLink } from './Shared'
 
@@ -122,6 +123,7 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
         setLength(0)
         setErrors({})
         setSentAt(performance.now())
+        trackContactSubmit()
       } else {
         setFailed(true)
         if (response.status === 429) {

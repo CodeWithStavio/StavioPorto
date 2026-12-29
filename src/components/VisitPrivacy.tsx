@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { forgetVisit, startVisit } from '@/lib/visit-client'
+import Analytics, { forgetAnalytics } from './Analytics'
 import './visit-privacy.css'
 
 function privacySignal() {
@@ -11,11 +12,20 @@ function privacySignal() {
     (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
 }
 
-export default function VisitPrivacy({ routes, telegram }: { routes: string[]; telegram: boolean }) {
+interface VisitOptions {
+  routes: string[]
+  telegram: boolean
+  mail: boolean
+  analytics?: string
+}
+
+export default function VisitPrivacy({ routes, telegram, mail, analytics }: VisitOptions) {
   const path = usePathname() ?? ''
   const route = routes.includes(path) ? path : ''
   const key = 'stavio.visit-choice.v1'
-  const choice = telegram ? 'allow-mail-telegram' : 'allow-mail'
+  const reports = mail || telegram
+  const choice = 'allow' + (mail ? '-mail' : '') + (telegram ? '-telegram' : '') +
+    (analytics ? '-ga4' : '')
   const [allowed, setAllowed] = useState(false)
   const [open, setOpen] = useState(false)
   const [blocked, setBlocked] = useState(false)
@@ -29,7 +39,8 @@ export default function VisitPrivacy({ routes, telegram }: { routes: string[]; t
       setBlocked(blocked)
       setOpen(saved !== choice && saved !== 'decline' && !blocked)
       setAllowed(saved === choice && !blocked)
-      if (blocked && saved === choice) forgetVisit()
+      if (reports && blocked && saved === choice) forgetVisit()
+      if (analytics && (blocked || saved === 'decline')) forgetAnalytics(analytics)
     }
     sync()
     function storage(event: StorageEvent) {
@@ -37,7 +48,7 @@ export default function VisitPrivacy({ routes, telegram }: { routes: string[]; t
     }
     window.addEventListener('storage', storage)
     return () => window.removeEventListener('storage', storage)
-  }, [choice])
+  }, [choice, analytics, reports])
 
   // Browsing past the prompt never counts as permission. It remains available
   // from the footer without covering navigation, filters or form controls.
@@ -61,14 +72,14 @@ export default function VisitPrivacy({ routes, telegram }: { routes: string[]; t
   }, [open])
 
   useEffect(() => {
-    if (!allowed) return
+    if (!allowed || !reports) return
     const session = startVisit()
     tracker.current = session
     return () => {
       session.stop()
       tracker.current = undefined
     }
-  }, [allowed])
+  }, [allowed, reports])
 
   useEffect(() => {
     tracker.current?.navigate(route)
@@ -78,7 +89,8 @@ export default function VisitPrivacy({ routes, telegram }: { routes: string[]; t
     try { localStorage.setItem(key, share ? choice : 'decline') } catch {}
     if (!share) {
       tracker.current?.stop()
-      if (allowed) forgetVisit()
+      if (allowed && reports) forgetVisit()
+      if (analytics) forgetAnalytics(analytics)
     }
     setAllowed(share)
     setOpen(false)
@@ -87,6 +99,7 @@ export default function VisitPrivacy({ routes, telegram }: { routes: string[]; t
   if (!route) return null
   return (
     <div className="wrap visit-settings">
+      {allowed && analytics && <Analytics id={analytics} route={route} />}
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         Visit privacy
       </button>
@@ -100,9 +113,11 @@ export default function VisitPrivacy({ routes, telegram }: { routes: string[]; t
           ) : (
             <>
               <p>
-                {allowed ? 'Visit sharing is on.' : 'Share your visit?'} A 30-minute cookie groups
-                pages and sections you view. I receive your IP, browser, OS and scrolling by email
-                {telegram ? ' and private Telegram chat. CV download requests also send a Telegram alert.' : '.'}
+                {allowed ? 'Visit sharing is on.' : 'Share your visit?'}
+                {reports && <> A 30-minute cookie groups your pages and sections. I receive your IP,
+                  browser, OS and scrolling by {mail && 'email'}{mail && telegram && ' and '}
+                  {telegram && 'private Telegram chat'}.{telegram && ' CV requests also send an alert.'}</>}
+                {analytics && ' Google Analytics uses cookies to measure visits, site performance, CV requests and successful enquiries. Form contents stay out of Analytics.'}
               </p>
               <div>
                 <button type="button" onClick={() => choose(false)}>

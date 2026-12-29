@@ -33,6 +33,12 @@ In Vercel, add the same credentials as sensitive server variables for Production
 
 `POST /api/contact` sends plain text to `profile.email` with the visitor as Reply-To. The server validates the payload, checks the browser origin and a hidden spam field, and allows three attempts per IP per ten minutes on each Vercel instance. This limit resets on cold starts. The host’s mail quotas still apply.
 
+## Google Analytics
+
+The [Stavio Portfolio property](https://analytics.google.com/analytics/web/#/a422120506p571881320/reports/intelligenthome) is enabled on Vercel Production. Set `NEXT_PUBLIC_ENABLE_ANALYTICS=false` to disable it, or override `NEXT_PUBLIC_GA_MEASUREMENT_ID` for a separate test property. Rebuild after changing these settings. Keep enhanced measurement off for this stream to avoid duplicating page views and collecting automatic form interactions.
+
+The Google tag loads only after visitors allow sharing. The site reports page views, web vitals, CV requests (`file_download`) and accepted contact submissions (`generate_lead`). URLs exclude query strings and fragments. The contact event has no form fields. Analytics cookies are set for 30 days. Stopping sharing disables the tag and removes its first-party cookies.
+
 ## Private alerts
 
 1. Use `clients@stavio.dev` for `SMTP_USER`. The visit log goes from that mailbox to itself. Contact enquiries still go to `profile.email`.
