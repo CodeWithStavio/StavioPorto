@@ -260,8 +260,8 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
           </div>
           {canSend && telegram && (
             <p className="delivery-note">
-              I receive your name, email and message by email and in my private Telegram chat.
-              {' '}Telegram includes your approximate location only if you allow visit sharing.
+              I get your message and contact details by email and Telegram.
+              {' '}With your consent, Telegram includes your approximate location.
             </p>
           )}
         </div>

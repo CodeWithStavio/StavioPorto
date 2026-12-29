@@ -1,6 +1,51 @@
 import { expect, test } from '@playwright/test'
 import type { VisitPage } from '../src/lib/visit'
 
+test('phone privacy controls stay clear of the hero and work without granting consent', async ({ page }) => {
+  const requests: string[] = []
+  await page.route(/\/api\/visits|www\.googletagmanager\.com/, (route) => {
+    requests.push(route.request().url())
+    return route.abort()
+  })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+  test.skip(!await page.locator('.visit-settings').count(), 'Privacy settings are disabled')
+  const panel = page.getByRole('complementary', { name: 'Visit privacy' })
+  const details = panel.getByRole('button', { name: 'Details' })
+  const info = panel.locator('#visit-details')
+  await expect(details).toHaveAttribute('aria-expanded', 'false')
+  await expect(info).toBeHidden()
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, height] of [[320, 568], [390, 844], [568, 320]]) {
+    await page.setViewportSize({ width, height })
+    await expect(panel).toBeInViewport({ ratio: 1 })
+    const box = (await panel.boundingBox())!
+    expect(box.height).toBeLessThan(160)
+    for (const target of await page.locator('.intro-content h1, .intro-content a').all()) {
+      const rect = (await target.boundingBox())!
+      expect(box.y + box.height <= rect.y || box.x >= rect.x + rect.width).toBe(true)
+    }
+    await details.click()
+    await expect(info).toBeVisible()
+    for (const button of await panel.getByRole('button').all()) {
+      await expect(button).toBeInViewport({ ratio: 1 })
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    }
+    await details.click()
+  }
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  const privacy = page.getByRole('button', { name: 'Visit privacy' })
+  await privacy.click()
+  await expect(details).toBeFocused()
+  await details.press('Enter')
+  await expect(info).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(privacy).toBeFocused()
+  expect(requests).toEqual([])
+  expect(await page.evaluate(() => localStorage.getItem('stavio.visit-choice.v1'))).toBeNull()
+})
+
 test('location needs fresh permission which can be revoked before submitting an enquiry', async ({ page }) => {
   const visits: { locationConsent?: boolean }[] = []
   const submissions: { locationConsent?: boolean }[] = []
@@ -18,7 +63,9 @@ test('location needs fresh permission which can be revoked before submitting an 
   await page.goto('/contact')
   test.skip(!await page.locator('.delivery-note').count() || !await page.locator('.visit-settings').count(),
     'Requires Telegram, SMTP and visit sharing')
-  await expect(page.locator('.visit-choice')).toContainText('approximate city and country')
+  await expect(page.locator('#visit-summary')).toContainText('approximate location')
+  await page.locator('.visit-choice').getByRole('button', { name: 'Details' }).click()
+  await expect(page.getByText(/approximate city and country/)).toBeVisible()
   expect(visits).toHaveLength(0)
   await page.getByRole('button', { name: 'Allow', exact: true }).click()
   await expect.poll(() => visits[0]?.locationConsent).toBe(true)
