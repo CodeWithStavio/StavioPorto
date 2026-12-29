@@ -21,6 +21,45 @@ test('visit endpoint rejects untrusted input without sending alerts', async ({ r
     data: { consent: true, pages: [sample], receipt: '123.forged' },
   })
   expect([403, 503]).toContain(tampered.status())
+  for (const payload of [
+    { event: 'cv-download', consent: false },
+    { event: 'cv-download', receipt: '123.forged' },
+    { event: 'cv-download', reload: true },
+    { event: 'arbitrary-notification' },
+  ]) {
+    const result = await request.post(path, {
+      headers, data: { consent: true, pages: [sample], ...payload },
+    })
+    expect([400, 403]).toContain(result.status())
+  }
+})
+
+test('CV requests send separate alerts from the header and About, even on the same page', async ({ page }) => {
+  const alerts: { event?: string; consent: boolean; pages: VisitPage[]; receipt?: string }[] = []
+  await page.route('**/api/visits', (route) => {
+    const data = route.request().postDataJSON()
+    alerts.push(data)
+    if (data.event) return route.fulfill({ status: 204 })
+    return route.fulfill({ json: { receipt: 'page-receipt' } })
+  })
+  await page.goto('/about?secret=never-send')
+  test.skip(!await page.locator('.visit-settings').count(), 'Visit reporting is disabled')
+  await page.getByRole('button', { name: 'Allow', exact: true }).click()
+  await expect.poll(() => alerts.length).toBe(1)
+  let count = 0
+  for (const link of [page.locator('.site-head .cv'), page.locator('main a[download]')]) {
+    const [download] = await Promise.all([page.waitForEvent('download'), link.click()])
+    expect(download.suggestedFilename()).toBe('MUSTAFA ALHASSNY.PDF')
+    expect(await download.failure()).toBeNull()
+    const requests = () => alerts.filter((alert) => alert.event === 'cv-download')
+    await expect.poll(() => requests().length).toBe(++count)
+    const alert = requests().at(-1)!
+    expect(alert.consent).toBe(true)
+    expect(alert.pages[0].path).toBe('/about')
+    expect(alert.receipt).toBeUndefined()
+  }
+  expect(alerts.filter((a) => !a.receipt && !a.event)).toHaveLength(1)
+  expect(JSON.stringify(alerts)).not.toContain('never-send')
 })
 
 test('new pages and refreshes notify separately while scrolling updates the same alert', async ({ page }) => {
@@ -68,6 +107,8 @@ test('a declined visit stays private across navigation and reload', async ({ pag
   await page.goto('/')
   test.skip(!await page.locator('.visit-settings').count(), 'Visit reporting is disabled')
   await page.getByRole('button', { name: 'No thanks' }).click()
+  const [cv] = await Promise.all([page.waitForEvent('download'), page.locator('.site-head .cv').click()])
+  expect(await cv.failure()).toBeNull()
   await page.getByRole('navigation', { name: 'Main' }).getByText('Work').click()
   await expect(page).toHaveURL('/work')
   await page.reload()

@@ -101,8 +101,8 @@ export default function VisitPrivacy({ routes, telegram }: { routes: string[]; t
             <>
               <p>
                 {allowed ? 'Visit sharing is on.' : 'Share your visit?'} A 30-minute cookie groups
-                pages and sections you view. I receive your IP, browser, OS, scrolling and CV
-                downloads by email{telegram ? ' and private Telegram chat' : ''}.
+                pages and sections you view. I receive your IP, browser, OS and scrolling by email
+                {telegram ? ' and private Telegram chat. CV download requests also send a Telegram alert.' : '.'}
               </p>
               <div>
                 <button type="button" onClick={() => choose(false)}>

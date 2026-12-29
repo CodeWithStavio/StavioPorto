@@ -38,6 +38,10 @@ export default async function visits(req: NextApiRequest, res: NextApiResponse) 
     return res.status(403).end()
   const pages = parsePages(req.body.pages)
   if (!pages || pages.length !== 1) return res.status(400).end()
+  const { event } = req.body
+  if (event !== undefined && (
+    event !== 'cv-download' || req.body.receipt !== undefined || req.body.reload !== undefined
+  )) return res.status(400).end()
   const delivery = visitDelivery()
   if (!delivery) return res.status(503).end()
   const { mailbox, bot } = delivery
@@ -46,6 +50,17 @@ export default async function visits(req: NextApiRequest, res: NextApiResponse) 
   const ua = req.headers['user-agent'] ?? ''
   const entry = pages[0].path
   const action = req.body.reload === true ? 'Page refreshed' : 'Page viewed'
+
+  if (event === 'cv-download') {
+    if (!bot) return res.status(204).end()
+    if (limited('cv:' + ip, 10) || limited('downloads', 100)) return res.status(429).end()
+    // A quick click can arrive before the first visit has issued its cookie.
+    // Never replace that cookie, create a second visit email or return an edit receipt.
+    const label = 'CV download requested' + (session.returning ? ' · ' + session.id : '')
+    const { text } = report(pages, ip, ua, Date.now(), label)
+    const sent = await notify(bot, text)
+    return res.status(sent ? 204 : 502).end()
+  }
 
   if (req.body.receipt !== undefined) {
     const visit = bot && readReceipt(bot, req.body.receipt, entry)

@@ -21,6 +21,19 @@ export function forgetVisit() {
     .catch(() => {})
 }
 
+function sendReport(
+  { path, sections, scroll }: VisitPage,
+  action: { receipt?: string; reload: boolean } | { event: 'cv-download' },
+) {
+  return fetch('/api/visits', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ consent: true, pages: [{ path, sections, scroll }], ...action }),
+    referrerPolicy: 'origin',
+    keepalive: true,
+  })
+}
+
 // A fresh page opens a fresh Telegram notification. Edits belong only to that
 // page. The server groups the notifications with a short-lived first-party cookie.
 export function startVisit() {
@@ -45,15 +58,9 @@ export function startVisit() {
     // Keep requests in order if navigation happens during the initial SMTP send.
     queue = queue.then(async () => {
       if (stopped || view.receipt === null) return
-      const { path, sections, scroll, receipt, reload } = view
+      const { receipt, reload } = view
       try {
-        const result = await fetch('/api/visits', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ consent: true, pages: [{ path, sections, scroll }], receipt, reload }),
-          referrerPolicy: 'origin',
-          keepalive: true,
-        })
+        const result = await sendReport(view, { receipt, reload })
         if (receipt === undefined) view.receipt = result.ok ? (await result.json()).receipt ?? null : null
       } catch {
         // Never repeat a start notification on an ambiguous response.
@@ -134,9 +141,11 @@ export function startVisit() {
     })
   }
   function click(event: MouseEvent) {
-    if (event.target instanceof Element && event.target.closest('a[download][href="/resume.pdf"]')) {
-      record('Résumé download')
-    }
+    if (!(event.target instanceof Element) || !event.target.closest('a[download][href="/resume.pdf"]')) return
+    const page = current()
+    // Send immediately, even if the first page report is still awaiting SMTP.
+    // A native download exposes the request, not whether the file was saved.
+    if (page) void sendReport(page, { event: 'cv-download' }).catch(() => {})
   }
   function show() {
     if (document.hidden) void flush()
