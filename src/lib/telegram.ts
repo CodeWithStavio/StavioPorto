@@ -14,7 +14,11 @@ export type Bot = NonNullable<ReturnType<typeof telegramBot>>
 
 // Never parse user content as markup or log the bot URL (it contains the token).
 export async function notify(
-  bot: Bot, text: string, { messageId, location }: { messageId?: number; location?: string } = {},
+  bot: Bot, text: string, { messageId, location, links }: {
+    messageId?: number
+    location?: string
+    links?: { text: string; url: string }[]
+  } = {},
 ) {
   const method = messageId ? 'editMessageText' : 'sendMessage'
   try {
@@ -28,6 +32,7 @@ export async function notify(
         message_id: messageId,
         ...telegramText(text, location),
         link_preview_options: { is_disabled: true },
+        ...(links?.length ? { reply_markup: { inline_keyboard: [links] } } : {}),
         ...(messageId ? {} : { protect_content: true }),
       }),
       signal: AbortSignal.timeout(3500),

@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { FiChevronDown } from 'react-icons/fi'
 import { forgetVisit, startVisit } from '@/lib/visit-client'
-import Analytics, { forgetAnalytics } from './Analytics'
+import type { PostHogProject } from '@/lib/visit'
+import Analytics, { forgetAnalytics, track } from './Analytics'
 import './visit-privacy.css'
 
 function privacySignal() {
@@ -16,18 +17,20 @@ function privacySignal() {
 interface VisitOptions {
   routes: string[]
   telegram: boolean
-  mail: boolean
+  project?: PostHogProject
   analytics?: string
 }
 
-export default function VisitPrivacy({ routes, telegram, mail, analytics }: VisitOptions) {
+export default function VisitPrivacy({ routes, telegram, project, analytics }: VisitOptions) {
   const path = usePathname() ?? ''
   const route = routes.includes(path) ? path : ''
+  const known = Boolean(route)
   const key = 'stavio.visit-choice.v1'
-  const reports = mail || telegram
-  const choice = 'allow' + (mail ? '-mail' : '') + (telegram ? '-telegram-location' : '') +
-    (analytics ? '-ga4' : '')
+  const choice = 'allow-v2' + (telegram ? '-telegram' : '') +
+    (analytics ? '-ga4' : '') + (project ? '-posthog' : '')
   const [allowed, setAllowed] = useState(false)
+  const [replay, setReplay] = useState(false)
+  const [record, setRecord] = useState(false)
   const [open, setOpen] = useState<'auto' | 'settings' | null>(null)
   const [expanded, setExpanded] = useState(false)
   const [blocked, setBlocked] = useState(false)
@@ -41,9 +44,13 @@ export default function VisitPrivacy({ routes, telegram, mail, analytics }: Visi
       let saved: string | null = null
       try { saved = localStorage.getItem(key) } catch {}
       setBlocked(blocked)
-      setOpen(saved !== choice && saved !== 'decline' && !blocked ? 'auto' : null)
-      setAllowed(saved === choice && !blocked)
-      if (reports && blocked && saved === choice) forgetVisit()
+      const withReplay = !!project && saved === choice + '-replay'
+      const granted = saved === choice || withReplay
+      setOpen(!granted && saved !== 'decline' && !blocked ? 'auto' : null)
+      setAllowed(granted && !blocked)
+      setReplay(withReplay && !blocked)
+      setRecord(withReplay && !blocked)
+      if (telegram && blocked && granted) forgetVisit()
       if (analytics && (blocked || saved === 'decline')) forgetAnalytics(analytics)
     }
     sync()
@@ -52,7 +59,7 @@ export default function VisitPrivacy({ routes, telegram, mail, analytics }: Visi
     }
     window.addEventListener('storage', storage)
     return () => window.removeEventListener('storage', storage)
-  }, [choice, analytics, reports])
+  }, [choice, analytics, telegram, project])
 
   const closePanel = useCallback(() => {
     if (open === 'settings' && panel.current?.contains(document.activeElement)) {
@@ -93,27 +100,31 @@ export default function VisitPrivacy({ routes, telegram, mail, analytics }: Visi
   }, [open, closePanel])
 
   useEffect(() => {
-    if (!allowed || !reports) return
-    const session = startVisit(telegram)
+    if (!allowed || !known) return
+    const session = startVisit({ telegram, project, routes, replay, onEvent: track })
     tracker.current = session
     return () => {
       session.stop()
       tracker.current = undefined
     }
-  }, [allowed, reports, telegram])
+  // Keep the same observer and activity timer across known routes.
+  }, [allowed, telegram, project, routes, replay, known])
 
   useEffect(() => {
     tracker.current?.navigate(route)
-  }, [route, allowed])
+  }, [route, allowed, replay, telegram, project, routes])
 
   function choose(share: boolean) {
-    try { localStorage.setItem(key, share ? choice : 'decline') } catch {}
+    const recording = share && !!project && record
+    try { localStorage.setItem(key, share ? choice + (recording ? '-replay' : '') : 'decline') } catch {}
     if (!share) {
       tracker.current?.stop()
-      if (allowed && reports) forgetVisit()
+      if (allowed && telegram) forgetVisit()
       if (analytics) forgetAnalytics(analytics)
     }
     setAllowed(share)
+    setReplay(recording)
+    setRecord(recording)
     closePanel()
   }
 
@@ -126,7 +137,10 @@ export default function VisitPrivacy({ routes, telegram, mail, analytics }: Visi
         type="button"
         aria-expanded={Boolean(open)}
         aria-controls={open ? 'visit-choice' : undefined}
-        onClick={() => setOpen(open ? null : 'settings')}
+        onClick={() => {
+          setRecord(replay)
+          setOpen(open ? null : 'settings')
+        }}
       >
         Visit privacy
       </button>
@@ -149,20 +163,20 @@ export default function VisitPrivacy({ routes, telegram, mail, analytics }: Visi
             <>
               <div className="visit-info" tabIndex={expanded ? 0 : undefined}>
                 <p id="visit-summary">
-                  <strong>{allowed ? 'Visit sharing is on.' : 'Allow analytics cookies?'}</strong>{' '}
-                  {reports ? <>
-                    {allowed ? 'I see' : 'I’ll see'} your activity, IP and {telegram ? 'approximate location' : 'device details'}.
-                  </> : 'Google Analytics measures how you use this site.'}
+                  <strong>{allowed ? 'Analytics enabled.' : 'Allow analytics?'}</strong>{' '}
+                  {telegram ? 'Share activity and approximate location.' : 'Share how you use this site.'}
                 </p>
                 <div id="visit-details" hidden={!expanded}>
-                  {reports && <p>
-                    <strong>Visit reports.</strong> A 30-minute cookie groups your pages and sections.
-                    I get your IP, browser, operating system and scroll depth by {mail && 'email'}
-                    {mail && telegram && ' and '}{telegram && 'private Telegram message'}.
-                  </p>}
                   {telegram && <p>
-                    <strong>Location.</strong> Telegram alerts for visits, CV requests and messages
-                    include your approximate city and country based on your IP.
+                    <strong>Telegram.</strong> I receive a private summary of pages, scroll depth,
+                    active time, clicks, browser and approximate city and country based on your IP.
+                    This location also accompanies messages you send. Cookies group visits for 30 minutes
+                    and count return visits for 30 days.
+                  </p>}
+                  {project && <p>
+                    <strong>PostHog.</strong> A cookie links activity across visits for 30 days.
+                    I use click maps and error reports. Optional replay shows page changes, scrolling
+                    and pointer movements. Forms and personal photos are excluded.
                   </p>}
                   {analytics && <p>
                     <strong>Google Analytics.</strong> Cookies track visits, site speed, CV requests
@@ -170,6 +184,12 @@ export default function VisitPrivacy({ routes, telegram, mail, analytics }: Visi
                   </p>}
                 </div>
               </div>
+              {project && (
+                <label className="visit-replay">
+                  <input type="checkbox" checked={record} onChange={event => setRecord(event.target.checked)} />
+                  Include masked session replay
+                </label>
+              )}
               <div className="visit-actions">
                 <button
                   type="button"
@@ -185,7 +205,7 @@ export default function VisitPrivacy({ routes, telegram, mail, analytics }: Visi
                   {allowed ? 'Stop sharing' : 'No thanks'}
                 </button>
                 <button type="button" onClick={() => choose(true)}>
-                  {allowed ? 'Keep sharing' : 'Allow'}
+                  {allowed ? record !== replay ? 'Save' : 'Keep sharing' : 'Allow'}
                 </button>
               </div>
             </>

@@ -5,7 +5,7 @@ import { FiMail, FiUser, FiEdit3, FiCopy } from 'react-icons/fi'
 import SentMark from './SentMark'
 import SocialLinks from './SocialLinks'
 import { trackContactSubmit } from './Analytics'
-import { sharingLocation } from '@/lib/visit-client'
+import { contactDelivered, sharingLocation } from '@/lib/visit-client'
 import { profile } from '@/constants'
 import { Arrow, WhatsAppLink } from './Shared'
 
@@ -128,6 +128,7 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
         setErrors({})
         setSentAt(performance.now())
         trackContactSubmit()
+        contactDelivered()
       } else {
         setFailed(true)
         if (response.status === 429) {
@@ -175,6 +176,7 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
         <WhatsAppLink />
       </div>
       <form
+        className="ph-no-capture"
         method="post"
         noValidate
         aria-label="Contact form"

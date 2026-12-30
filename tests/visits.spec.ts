@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test'
-import type { VisitPage } from '../src/lib/visit'
+import type { VisitUpdate } from '../src/lib/visit'
+
+test.beforeEach(async ({ context }) => {
+  await context.route('https://*.posthog.com/**', route => route.abort())
+  await context.route('https://www.googletagmanager.com/**', route => route.abort())
+})
 
 test('phone privacy controls stay clear of the hero and work without granting consent', async ({ page }) => {
   const requests: string[] = []
@@ -98,81 +103,60 @@ test('visit endpoint rejects untrusted input without sending alerts', async ({ r
   ]) {
     expect((await post(invalid)).status()).toBe(400)
   }
-  const tampered = await request.post(path, {
-    headers,
-    data: { consent: true, pages: [sample], receipt: '123.forged' },
-  })
-  expect([403, 503]).toContain(tampered.status())
   for (const payload of [
-    { event: 'cv-download', consent: false },
-    { event: 'cv-download', receipt: '123.forged' },
-    { event: 'cv-download', reload: true },
-    { event: 'arbitrary-notification' },
+    { actions: ['other'] }, { seconds: -1 }, { replay: 'https://example.com' },
+    { source: 'email@example.com' }, { campaign: 'job-3?t=abc' }, { sections: ['private'] },
   ]) {
-    const result = await request.post(path, {
-      headers, data: { consent: true, pages: [sample], ...payload },
-    })
-    expect([400, 403]).toContain(result.status())
+    const data = { consent: true, source: 'Google', actions: [], seconds: 1, ...sample, ...payload }
+    expect((await request.post(path, { headers, data })).status()).toBe(400)
   }
 })
 
-test('CV requests send separate alerts from the header and About, even on the same page', async ({ page }) => {
-  const alerts: { event?: string; consent: boolean; pages: VisitPage[]; receipt?: string }[] = []
-  await page.route('**/api/visits', (route) => {
-    const data = route.request().postDataJSON()
-    alerts.push(data)
-    if (data.event) return route.fulfill({ status: 204 })
-    return route.fulfill({ json: { receipt: 'page-receipt' } })
+test('CV requests update the current visit without shipping arbitrary query values', async ({ page }) => {
+  const alerts: VisitUpdate[] = []
+  await page.route('**/api/visits', route => {
+    alerts.push(route.request().postDataJSON())
+    return route.fulfill({ status: 204 })
   })
-  await page.goto('/about?secret=never-send')
+  await page.goto('/about?utm_campaign=job-35&secret=never-send')
   test.skip(!await page.locator('.visit-settings').count(), 'Visit reporting is disabled')
   await page.getByRole('button', { name: 'Allow', exact: true }).click()
-  await expect.poll(() => alerts.length).toBe(1)
-  let count = 0
+  await expect.poll(() => alerts.length).toBeGreaterThan(0)
   for (const link of [page.locator('.site-head .cv'), page.locator('main a[download]')]) {
+    const count = alerts.length
     const [download] = await Promise.all([page.waitForEvent('download'), link.click()])
     expect(download.suggestedFilename()).toBe('MUSTAFA ALHASSNY.PDF')
     expect(await download.failure()).toBeNull()
-    const requests = () => alerts.filter((alert) => alert.event === 'cv-download')
-    await expect.poll(() => requests().length).toBe(++count)
-    const alert = requests().at(-1)!
-    expect(alert.consent).toBe(true)
-    expect(alert.pages[0].path).toBe('/about')
-    expect(alert.receipt).toBeUndefined()
+    await expect.poll(() => alerts.length).toBeGreaterThan(count)
+    expect(alerts.at(-1)).toMatchObject({
+      path: '/about', actions: ['cv_requested'], source: 'Application', campaign: 'job-35',
+    })
   }
-  expect(alerts.filter((a) => !a.receipt && !a.event)).toHaveLength(1)
   expect(JSON.stringify(alerts)).not.toContain('never-send')
 })
 
-test('new pages and refreshes notify separately while scrolling updates the same alert', async ({ page }) => {
-  const reports: { pages: VisitPage[]; receipt?: string; reload: boolean }[] = []
+test('page updates contain named sections and never include draft fields', async ({ page }) => {
+  const reports: VisitUpdate[] = []
   let revoked = false
-  await page.route('**/api/visits', (route) => {
-    if (route.request().method() === 'DELETE') {
-      revoked = true
-      return route.fulfill({ status: 204 })
-    }
-    reports.push(route.request().postDataJSON())
-    return route.fulfill({ json: { receipt: 'test-receipt' } })
+  await page.route('**/api/visits', route => {
+    if (route.request().method() === 'DELETE') revoked = true
+    else reports.push(route.request().postDataJSON())
+    return route.fulfill({ status: 204 })
   })
   await page.goto('/?secret=never-send')
   test.skip(!await page.locator('.visit-settings').count(), 'Visit reporting is disabled')
   await page.getByRole('button', { name: 'Allow', exact: true }).click()
-  await expect.poll(() => reports.length).toBe(1)
-  expect(reports[0].receipt).toBeUndefined()
+  await expect.poll(() => reports.length).toBeGreaterThan(0)
   await page.getByRole('link', { name: 'View work', exact: true }).click()
-  await expect.poll(() => reports.at(-1)?.pages[0].sections, { timeout: 8000 }).toContain('rings')
-  expect(reports.at(-1)?.pages[0].scroll).toBeGreaterThan(0)
-  expect(reports.at(-1)?.receipt).toBe('test-receipt')
+  await expect.poll(() => reports.at(-1)?.sections, { timeout: 8000 }).toContain('rings')
+  expect(reports.at(-1)?.scroll).toBeGreaterThan(0)
   await page.getByRole('navigation', { name: 'Main' }).getByText('Contact').click()
   await page.getByLabel('Your name').fill('Private draft')
   await page.getByLabel('Message', { exact: true }).fill('Do not report this')
-  await expect.poll(() => reports.at(-1)?.pages.at(-1)?.path, { timeout: 8000 }).toBe('/contact')
+  await expect.poll(() => reports.at(-1)?.path).toBe('/contact')
+  const before = reports.length
   await page.reload()
-  await expect.poll(() => reports.filter((report) => !report.receipt).length).toBe(3)
-  const alerts = reports.filter((report) => !report.receipt)
-  expect(alerts.map(({ pages }) => pages[0].path)).toEqual(['/', '/contact', '/contact'])
-  expect(alerts.map(({ reload }) => reload)).toEqual([false, false, true])
+  await expect.poll(() => reports.length).toBeGreaterThan(before)
   expect(JSON.stringify(reports)).not.toMatch(/never-send|Private draft|Do not report this/)
   await page.getByRole('button', { name: 'Visit privacy' }).click()
   await page.getByRole('button', { name: 'Stop sharing' }).click()

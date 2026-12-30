@@ -4,6 +4,7 @@ test.skip(!process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && process.env.VERCEL_ENV !
   'Run against a build with GA4 configured')
 
 async function intercept(page: Page) {
+  await page.context().route('https://*.posthog.com/**', route => route.abort())
   const tags: string[] = []
   await page.context().route('https://www.googletagmanager.com/**', (route) => {
     tags.push(route.request().url())

@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
   // Telegram is secondary. Never ask the visitor to resend an accepted email.
   const bot = telegramBot()
   if (bot) {
-    const location = visitDelivery()?.bot ? alertLocation(req.headers, details.locationConsent) : undefined
+    const location = visitDelivery() ? alertLocation(req.headers, details.locationConsent) : undefined
     await notify(bot, [
       'New portfolio email → ' + profile.email,
       'From ' + name + ' <' + email + '>',

@@ -90,7 +90,7 @@ export default function ShadeStudio() {
   }
   const centre = selected !== null ? hand?.centres[selected] : null
   return (
-    <div className="workbench studio">
+    <div className="workbench studio ph-no-capture">
       <div className="manicure">
         <div className="look-actions" role="group" aria-label="Photo tools">
           <button

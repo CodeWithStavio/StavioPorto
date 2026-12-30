@@ -13,7 +13,7 @@ declare global {
 let activeId: string | undefined
 let vitalsStarted = false
 
-function track(name: string, params: Record<string, unknown> = {}) {
+export function track(name: string, params: Record<string, unknown> = {}) {
   if (!activeId || window[`ga-disable-${activeId}`]) return
   window.gtag?.('event', name, { send_to: activeId, ...params })
 }
