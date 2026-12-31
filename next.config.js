@@ -86,7 +86,8 @@ const nextConfig = {
           { key: 'Content-Disposition', value: 'attachment; filename="MUSTAFA ALHASSNY.PDF"' },
         ],
       },
-      // Cache static assets aggressively
+      // Cache media and fonts. Let Next handle JS and CSS because development
+      // chunks reuse the same URLs when their contents change.
       {
         source: '/assets/:path*',
         headers: [
@@ -102,15 +103,6 @@ const nextConfig = {
           {
             key: 'Cache-Control',
             value: 'public, max-age=86400, stale-while-revalidate=604800',
-          },
-        ],
-      },
-      {
-        source: '/:all*(js|css)',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
           },
         ],
       },

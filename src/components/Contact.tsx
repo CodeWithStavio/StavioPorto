@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import Link from 'next/link'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { FiMail, FiUser, FiEdit3, FiCopy } from 'react-icons/fi'
 import SentMark from './SentMark'
 import SocialLinks from './SocialLinks'
@@ -17,14 +18,19 @@ const hints = {
 type FieldName = keyof typeof hints
 type Field = HTMLInputElement | HTMLTextAreaElement
 
-export default function Contact({ canSend, telegram }: { canSend: boolean; telegram: boolean }) {
+type ContactProps = { canSend: boolean; telegram: boolean; preview: boolean }
+
+export default function Contact({ canSend, telegram, preview }: ContactProps) {
   const [copied, setCopied] = useState(false)
   const [status, setStatus] = useState('')
-  const [sending, setSending] = useState(false)
+  const [pending, setSending] = useState(false)
   const [sentAt, setSentAt] = useState<number | null>(null)
   const sent = sentAt !== null
+  const sending = preview ? !sent : pending
   const nameField = useRef<HTMLInputElement>(null)
   const receipt = useRef<HTMLHeadingElement>(null)
+  const period = useRef<HTMLElement>(null)
+  const departure = useRef<{ x: number; y: number; fades: Animation[] }>()
   const [failed, setFailed] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({})
   const [length, setLength] = useState(0)
@@ -66,9 +72,68 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
     return () => window.clearTimeout(timer)
   }, [copied])
 
-  useEffect(() => {
-    if (sent) receipt.current?.focus()
+  useLayoutEffect(() => {
+    if (!sent) return
+    const origin = departure.current
+    departure.current = undefined
+    origin?.fades.forEach((fade) => fade.cancel())
+    // On a phone the submit button is often a full scroll below the new heading.
+    receipt.current?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    const dot = period.current
+    if (!origin || !dot || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    // Both positions are viewport coordinates, on opposite sides of the scroll reset.
+    const end = dot.getBoundingClientRect()
+    const dx = origin.x - end.left - end.width / 2
+    const dy = origin.y - end.top - end.height / 2
+    const flight = dot.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px)` },
+        { transform: `translate(${dx / 2}px, ${dy / 2 - 24}px)`, offset: 0.5 },
+        { transform: 'none' },
+      ],
+      { duration: 440, easing: getComputedStyle(dot).getPropertyValue('--ease').trim() },
+    )
+    return () => flight.cancel()
   }, [sent])
+
+  async function leaveComposer(form: HTMLFormElement) {
+    const grid = form.parentElement
+    const dot = period.current
+    const arrow = form.querySelector('.send .primary .arrow')?.getBoundingClientRect()
+    if (!grid?.animate || !dot || !arrow || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const x = arrow.left + arrow.width / 2
+    const y = arrow.top + arrow.height / 2
+    const timing = { duration: 120, easing: 'ease', fill: 'forwards' } as const
+    // Let the period catch the light at the arrow while the old content leaves.
+    const fades = Array.from(
+      grid.querySelectorAll('.contact-fields, .correspondence, .contact-links'),
+      (node) => node.animate({ opacity: [1, 0], transform: ['none', 'translateY(-12px)'] }, timing),
+    )
+    dot.style.setProperty('--launch-x', x + 'px')
+    dot.style.setProperty('--launch-y', y + 'px')
+    const spark = dot.animate({ opacity: [0, 1], visibility: ['visible', 'visible'] }, timing)
+    departure.current = { x, y, fades: [...fades, spark] }
+    await spark.finished
+  }
+
+  // Development preview uses the same transition without submitting the form
+  // or recording a successful delivery.
+  useEffect(() => {
+    const form = nameField.current?.form
+    if (!preview || sent || !form) return
+    form.querySelector('.send .primary')?.scrollIntoView({ block: 'nearest' })
+    let active = true
+    const timer = window.setTimeout(async () => {
+      await leaveComposer(form).catch(() => {})
+      if (active) setSentAt(performance.now())
+    }, 850)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [preview, sent])
 
   async function copy() {
     try {
@@ -80,7 +145,7 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
   }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (sending || sent) return
+    if (preview || sending || sent) return
     const form = e.currentTarget
     if (!form.checkValidity()) {
       form.querySelector<Field>(':invalid')?.focus()
@@ -123,6 +188,8 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
         signal: AbortSignal.timeout(32000),
       })
       if (response.ok && (await response.json()).sent === true) {
+        // An interrupted animation must never turn a confirmed delivery into an error.
+        await leaveComposer(form).catch(() => {})
         form.reset()
         setLength(0)
         setErrors({})
@@ -148,7 +215,7 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
   }
 
   return (
-    <div className="wrap contact-grid">
+    <div className="wrap contact-grid" data-sent={sent || undefined}>
       <div className="correspondence">
         <h1>
           Get in touch<span aria-hidden="true">.</span>
@@ -247,8 +314,8 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
           </div>
           <div className="send">
             <button type="submit" className="primary" disabled={sending}>
-              {sending ? 'Sending…' : canSend ? 'Send message' : 'Open email draft'}
-              <Arrow dir={canSend ? 'right' : 'up'} />
+              {preview ? 'Previewing…' : sending ? 'Sending…' : canSend ? 'Send message' : 'Open email draft'}
+              <Arrow dir={canSend || preview ? 'right' : 'up'} />
             </button>
             {failed && (
               <button type="submit" className="copy-draft" value="draft">
@@ -260,7 +327,8 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
             </button>
             <p role="status">{status}</p>
           </div>
-          {canSend && telegram && (
+          {preview && <p className="delivery-note">Local preview. No message will be sent.</p>}
+          {!preview && canSend && telegram && (
             <p className="delivery-note">
               I get your message and contact details by email and Telegram.
               {' '}With your consent, Telegram includes your approximate location.
@@ -270,20 +338,26 @@ export default function Contact({ canSend, telegram }: { canSend: boolean; teleg
         {(sending || sent) && (
           <div className="sent-receipt" aria-hidden={!sent || undefined}>
             <SentMark sentAt={sentAt} />
-            <h2 ref={receipt} tabIndex={-1}>
-              Message sent<span aria-hidden="true">.</span>
-            </h2>
-            <p>Thank you for getting in touch.</p>
-            <button
-              type="button"
-              className="copy-draft"
-              onClick={() => {
-                setSentAt(null)
-                requestAnimationFrame(() => nameField.current?.focus())
-              }}
-            >
-              Write another message <Arrow dir="right" />
-            </button>
+            <div className="intro-content">
+              <h1 ref={receipt} tabIndex={-1}>
+                <span>Message</span> <span>sent</span><i ref={period} aria-hidden="true" />
+              </h1>
+              <p>Thank you for getting in touch.</p>
+              <div className="intro-actions">
+                <Link className="intro-work" href="/work">
+                  View work <Arrow dir="right" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSentAt(null)
+                    if (!preview) requestAnimationFrame(() => nameField.current?.focus())
+                  }}
+                >
+                  {preview ? 'Replay animation' : 'Write another message'}
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </form>

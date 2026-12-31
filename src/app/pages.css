@@ -102,50 +102,193 @@ body:has(.contact-grid) .backdrop {
   line-height: 1.5;
   color: var(--copy);
 }
-/* Retain the measured form height, including a user-resized textarea. */
-.sent-receipt[aria-hidden="true"],
+/* Warm up the canvas without changing the form's layout while sending. */
+.sent-receipt[aria-hidden="true"] {
+  contain: size;
+  overflow: hidden;
+  visibility: hidden;
+}
 .contact-fields[aria-hidden="true"] {
   visibility: hidden;
 }
+/* Once delivered, give the receipt both columns. The hidden fields keep
+   their original width and reserve the form's height for composing again. */
+.contact-grid[data-sent] :is(.correspondence, .contact-links) {
+  display: none;
+}
+.contact-grid[data-sent] {
+  grid-template-rows: auto;
+  max-width: none;
+  padding-block: 24px;
+}
+.contact-grid[data-sent] form {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: subgrid;
+  padding-top: 0;
+}
+.contact-grid[data-sent] .contact-fields {
+  grid-column: -2 / -1;
+  max-height: calc(100svh - var(--bar) - 48px);
+  overflow: clip;
+}
+body:has(.contact-grid[data-sent]) .backdrop {
+  opacity: 0;
+}
+body:has(.contact-grid[data-sent]) .page-glass {
+  opacity: 0.28;
+}
 .sent-receipt {
-  align-content: center;
-  justify-items: center;
-  text-align: center;
+  grid-column: 1 / -1;
+  grid-template-columns: 48% 52%;
+  align-items: center;
+  isolation: isolate;
+}
+.sent-receipt .intro-content {
+  grid-area: 1 / 1;
+  z-index: 1;
+  min-width: 0;
+}
+.sent-receipt .intro-content h1 {
+  margin-block: 0 0.22em;
+  font-size: min(7.2vw, 13svh, 120px);
+  line-height: 1.08;
+  outline: none;
+}
+.sent-receipt .intro-content h1 span {
+  display: inline-block;
+}
+.sent-receipt h1 i {
+  position: relative;
+}
+.sent-receipt[aria-hidden] h1 i {
+  position: fixed;
+  left: var(--launch-x);
+  top: var(--launch-y);
+  translate: -50% -50%;
+  margin: 0;
+  pointer-events: none;
+}
+.sent-receipt h1 i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #fff3da;
+  box-shadow: 0 0 0.1em #ff9a51, 0 0 0.36em 0.12em #ff502eac, 0 0 0.9em 0.25em #ff471758;
+  opacity: 1;
+  pointer-events: none;
+}
+.sent-receipt .intro-content p {
+  color: var(--copy);
+  font-size: clamp(17px, 1.55vw, 25px);
+  font-weight: 450;
+  letter-spacing: -0.025em;
+}
+.sent-receipt .intro-actions {
+  flex-wrap: wrap;
+  margin-top: clamp(24px, 4.5svh, 48px);
+  row-gap: 4px;
+}
+.sent-receipt button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 .sent-mark {
   position: relative;
-  width: 100%;
-  height: clamp(156px, 19vw, 220px);
-  margin-bottom: 14px;
+  grid-area: 1 / 2;
+  height: 100%;
+  min-height: min(45vw, 70svh, 720px);
+  margin-inline: -12% -9%;
+  /* Feather the whole stage, including the side that overlaps the heading. */
+  mask-image: linear-gradient(to right, transparent 7%, black 22% 84%, transparent),
+    linear-gradient(transparent, black 18% 82%, transparent);
+  mask-composite: intersect;
+  mix-blend-mode: screen;
+}
+@keyframes receipt-word {
+  from {
+    transform: translateY(0.52em) rotate(3deg);
+    opacity: 0;
+  }
+}
+@keyframes receipt-light {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  body:has(.contact-grid) :is(.backdrop, .page-glass) {
+    transition: opacity 440ms ease;
+  }
   .sent-mark[data-mode="pending"] .still-screen {
     visibility: hidden;
   }
+  .contact-grid[data-sent] .sent-receipt h1 span {
+    transform-origin: left bottom;
+    animation: receipt-word 500ms var(--ease) backwards;
+  }
+  .contact-grid[data-sent] .sent-receipt h1 span:last-of-type {
+    animation-delay: 80ms;
+  }
+  .contact-grid[data-sent] .sent-receipt h1 i::before {
+    animation: receipt-light 500ms ease both;
+  }
+  .contact-grid[data-sent] .intro-content p {
+    animation: show 360ms 160ms var(--ease) backwards;
+  }
+  .contact-grid[data-sent] .intro-actions {
+    animation: show 360ms 240ms var(--ease) backwards;
+  }
+  .sent-mark[data-mode="still"] .still-screen {
+    animation: show 440ms var(--ease) backwards;
+  }
 }
-.contact-grid .sent-receipt h2 {
-  margin: 0 0 8px;
-  font-size: clamp(36px, 3.5vw, 58px);
-  font-weight: 600;
-  letter-spacing: -0.06em;
-  outline: none;
+@media (prefers-reduced-motion: reduce) {
+  .sent-receipt h1 i::before {
+    display: none;
+  }
 }
-.sent-receipt h2 span {
-  color: var(--mark);
-}
-.sent-receipt button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55em;
-  margin-top: 16px;
-  color: var(--fg);
-}
-.sent-receipt button .arrow {
-  color: var(--mark);
-}
-@media (max-width: 860px) {
+@media (max-height: 680px) {
+  .contact-grid[data-sent] .contact-fields {
+    display: none;
+  }
+  .contact-grid[data-sent] {
+    padding-block: 12px;
+    min-height: calc(100svh - var(--bar));
+  }
   .sent-mark {
-    height: clamp(160px, 51vw, 224px);
+    min-height: min(62vw, 100svh - var(--bar) - 36px);
+  }
+  .sent-receipt .intro-actions {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 700px) and (min-height: 511px),
+  (max-width: 540px), (max-aspect-ratio: 17/20) {
+  .sent-receipt {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(min(55vw, 43svh, 510px), 1fr) auto;
+    row-gap: 18px;
+  }
+  .sent-mark {
+    grid-area: 1 / 1;
+    min-height: 0;
+    margin-inline: -5%;
+  }
+  .sent-receipt .intro-content {
+    grid-area: 2 / 1;
+    text-align: center;
+    justify-self: center;
+    width: 100%;
+  }
+  .sent-receipt .intro-content h1 {
+    font-size: min(13.6vw, 9.5svh, 96px);
+    margin-bottom: 0.3em;
+    margin-left: 0;
+  }
+  .sent-receipt .intro-actions {
+    justify-content: center;
+    column-gap: clamp(16px, 5vw, 28px);
   }
 }
 .contact-grid h2 {

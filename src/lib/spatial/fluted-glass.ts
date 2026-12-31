@@ -1,11 +1,11 @@
 import * as T from 'three'
 
 // Draw the three Stavio slashes and their reflections behind one sheet of fluted glass.
-export function flutedGlass() {
+export function flutedGlass(layout: 'hero' | 'receipt' = 'hero') {
   const uniforms = {
     pointer: { value: new T.Vector2() },
     flexAmount: { value: 0 },
-    tint: { value: new T.Color() },
+    tint: { value: new T.Color(0) },
     viewport: { value: new T.Vector2() },
     reveal: { value: 1 },
   }
@@ -13,6 +13,7 @@ export function flutedGlass() {
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
       uniforms,
+      defines: { RECEIPT: layout === 'receipt' },
       transparent: true,
       depthTest: false,
       depthWrite: false,
@@ -33,9 +34,17 @@ export function flutedGlass() {
 
         // A polished bevel, a broad reflection and a thin band of transmitted light.
         vec3 pane(vec2 p, float layer) {
+          #ifdef RECEIPT
+          // A pulse writes each slash from its left tip, starting with the warm one.
+          float age = clamp((reveal - .13*(1.-layer))/.72, 0., 1.);
+          if (age <= 0.) return vec3(0.);
+          float lift = (1.-age)*(1.-age);
+          p += vec2(.15, -.095 + .12*p.x)*lift;
+          #else
           // Each pane slides under the stationary flutes, top to bottom.
           float travel = clamp((1. - reveal - .14*(layer+1.))*1.55,0.,1.);
           p.x -= .56 * travel;
+          #endif
           float h = .094;
           float w = .362 - .037*max(layer, 0.);
           p -= vec2(-.113*layer, .267*layer);
@@ -60,7 +69,19 @@ export function flutedGlass() {
           face += vec3(.55,.73,1.)*glow((u-.78+.23*v)/.19)*.15;
           face += (dye+.23)*(.25*glow(d/.014)+edge*.13);
           vec3 surface = face * (1.-smoothstep(-.02,.024,d)) + dye*power*(.24*glow(d/.066)+.075*glow(d/.29));
+          #ifdef RECEIPT
+          // The leading edge picks up the bevel. Leave a softer reflection
+          // travelling through the ribs after the coloured face has settled.
+          float front = mix(-.28, 1.52, 1.-lift);
+          float gap = front - u - .14*(v-.5);
+          float ink = smoothstep(-.12, .23, gap);
+          float glint = glow(gap/.105) * (1.3*edge + .55*glow(d/.085));
+          float reflection = glow((u - 1.8*age + .16 + .17*v)/.23);
+          surface += (.46*dye + .28)*reflection*glow(d/.09);
+          return (surface*ink + (dye+.38)*glint)*smoothstep(0., .15, age);
+          #else
           return surface * (1. - travel*travel);
+          #endif
         }
 
         vec3 prism(vec2 p, float t) {
@@ -75,6 +96,11 @@ export function flutedGlass() {
         }
 
         void main() {
+          #ifdef RECEIPT
+          // The receipt has its own canvas. Match the static artwork's viewBox.
+          vec2 centre = viewport * .5;
+          float extent = min(viewport.x / 1.53, viewport.y / 1.24);
+          #else
           float wash = .24 * glow(length((screen - vec2(.92,.08))*vec2(2.8,3.6)))
                      + .15 * glow(length((screen - vec2(.03,.86))*vec2(3.,3.6)));
           if (reveal <= 0.) {
@@ -89,13 +115,33 @@ export function flutedGlass() {
             centre = vec2(.485*viewport.x, max(.3*viewport.y, .19*viewport.y+80.));
             extent = min(.74*viewport.x, min(.405*viewport.y, .63*viewport.y-193.));
           }
+          #endif
           vec2 offset = (screen-pointer)*viewport/viewport.y;
           float flex = flexAmount * glow(length(offset)*5.);
           vec2 p = (screen*viewport-centre)/extent;
-          p.y += .28*(1.-reveal)-flex*.022;
+          p.y -= flex*.022;
+          #ifndef RECEIPT
+          p.y += .28*(1.-reveal);
+          #endif
           float phase = (p.x+.5)*38. - offset.x*12.*flex;
+          #ifdef RECEIPT
+          // A ripple in the lens follows the light diagonally up the mark.
+          float wave = glow((p.x - .58*p.y + 1.05 - 2.45*reveal)/.32);
+          phase += .48*wave;
+          p.y -= .024*wave;
+          #endif
           float t = fract(phase);
           vec3 color = prism(p,t);
+          #ifdef RECEIPT
+          // Emit only light. No background colour or opaque rectangle at the
+          // canvas boundary, even as the page behind it changes colour.
+          color *= 1. + .24*flex;
+          color += vec3(.028,.062,.105)*flex*glow((t-.24)/.42);
+          vec2 halo = vec2(p.x+.32*p.y, p.y) / vec2(.72, .61);
+          color *= 1.-smoothstep(.78, 1., length(halo));
+          float alpha = min(1., max(color.r, max(color.g, color.b)));
+          gl_FragColor = vec4(color / max(.001,alpha), alpha);
+          #else
           color += vec3(.012,.065,.17)*glow(length(p+vec2(.31,.28))/.43);
           color += vec3(.13,.01,.037)*glow(length(p-vec2(.28,.28))/.42);
           // Let a dim, blue reflection skim the opposite edge of the glass.
@@ -109,6 +155,7 @@ export function flutedGlass() {
           }
           float alpha = mix(wash,1.,reveal);
           gl_FragColor = vec4(mix(tint*wash,color,reveal) / max(.001,alpha),alpha);
+          #endif
         }`,
     }),
   )

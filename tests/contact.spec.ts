@@ -98,9 +98,16 @@ test('automatic sending preserves a failed message and clears it only on success
   await expect(form.getByText('Open email draft')).toBeVisible()
   await send.click()
   await expect(form.getByRole('heading', { name: 'Message sent' })).toBeFocused()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Message sent')
+  await expect(form.getByRole('link', { name: 'View work' })).toHaveAttribute('href', '/work')
   await expect(form.locator('.sent-mark svg')).toBeVisible()
   await expect(form.locator('.sent-mark canvas')).toBeHidden()
+  const animations = await form.locator('.sent-receipt').evaluate(
+    (node) => node.getAnimations({ subtree: true }).length,
+  )
+  expect(animations).toBe(0)
   await form.getByText('Write another message').click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Get in touch')
   await expect(form.getByLabel('Your name')).toBeFocused()
   await expect(message).toHaveValue('')
   await expect(page).toHaveURL('/contact')
@@ -135,8 +142,17 @@ test('the mobile confirmation waits for acceptance and survives loss of WebGL', 
   if (webgl) await expect(canvas).toHaveAttribute('data-live', 'true')
   await expect(form.locator('.sent-mark')).toBeHidden()
   await expect(form.getByRole('heading', { name: 'Message sent' })).toHaveCount(0)
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
   accept()
-  await expect(form.getByRole('heading', { name: 'Message sent' })).toBeFocused()
+  const heading = form.getByRole('heading', { name: 'Message sent' })
+  await expect(heading).toBeFocused()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  await expect(form.locator('.sent-mark')).toBeInViewport({ ratio: 0.99 })
+  await expect(form.getByRole('button', { name: 'Write another message' })).toBeInViewport()
+  const lines = await heading.evaluate((node) =>
+    Math.round(node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight)),
+  )
+  expect(lines).toBe(1)
   expect(await form.evaluate((node) => node.clientHeight)).toEqual(height)
   if (webgl) {
     await expect(canvas).toBeVisible()

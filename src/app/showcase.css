@@ -1,8 +1,8 @@
 body:has(.archive) .backdrop canvas[data-live] {
   opacity: 0.62;
 }
-/* Release the transform after the entrance so the light can sit between layers. */
-.enter:has(.opening) {
+/* Release the transform after the entrance so fixed lights use viewport coordinates. */
+.enter:has(.opening, .contact-grid) {
   animation-fill-mode: backwards;
 }
 body:has(.opening) .backdrop canvas[data-live] {
@@ -21,17 +21,18 @@ body:has(.opening) .backdrop canvas[data-live] {
 .phone-glass {
   display: none;
 }
-.introduction h1 {
+.intro-content h1 {
   margin: 0.19em 0 0.25em -0.052em;
   font-size: min(10.2vw, 17svh, 173px);
   font-weight: 535;
   letter-spacing: -0.075em;
   line-height: 0.9;
 }
-.introduction h1 span {
+.intro-content h1 span {
   display: block;
 }
-.introduction h1 span::after {
+.introduction h1 span::after,
+.sent-receipt h1 i {
   content: '';
   display: inline-block;
   margin-left: 0.05em;
@@ -47,7 +48,7 @@ body:has(.opening) .backdrop canvas[data-live] {
   font-weight: 490;
   letter-spacing: -0.04em;
 }
-.intro-content a {
+.intro-content :is(a, button) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -91,7 +92,7 @@ body:has(.opening) .backdrop canvas[data-live] {
   background: var(--fg);
   color: var(--bg);
 }
-.intro-content a:not(.intro-work):is(:hover, :focus-visible) {
+.intro-content :is(a, button):not(.intro-work):is(:hover, :focus-visible) {
   color: var(--accent);
 }
 .intro-content .arrow {
@@ -99,8 +100,11 @@ body:has(.opening) .backdrop canvas[data-live] {
   height: 1.12em;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .intro-work:hover .arrow {
+  .intro-work:hover .arrow.down {
     translate: 0 3px;
+  }
+  .intro-actions :is(a, button):hover .arrow.right {
+    translate: 3px;
   }
 }
 @media (min-width: 701px) and (max-aspect-ratio: 17/20) {
@@ -108,7 +112,7 @@ body:has(.opening) .backdrop canvas[data-live] {
     align-items: end;
     padding-bottom: max(6svh, env(safe-area-inset-bottom));
   }
-  .introduction h1 {
+  .intro-content h1 {
     font-size: min(18vw, 8.5svh);
   }
   .intro-content p {
@@ -119,7 +123,7 @@ body:has(.opening) .backdrop canvas[data-live] {
   .introduction {
     padding-bottom: 4svh;
   }
-  .introduction h1 {
+  .intro-content h1 {
     font-size: min(10.2vw, 15svh);
   }
   .intro-actions {

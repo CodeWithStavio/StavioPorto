@@ -7,11 +7,17 @@ import Contact from '@/components/Contact'
 export const dynamic = 'force-dynamic'
 export const metadata = metadataFor(contact)
 
-export default function ContactPage() {
+export default function ContactPage({ searchParams }: { searchParams: { preview?: string } }) {
+  const preview = process.env.NODE_ENV === 'development' && searchParams.preview === 'sent'
   return (
     <>
       <PageSchema page={contact} />
-      <Contact canSend={Boolean(contactMailbox())} telegram={Boolean(telegramBot())} />
+      <Contact
+        key={preview ? 'preview' : 'contact'}
+        preview={preview}
+        canSend={Boolean(contactMailbox())}
+        telegram={Boolean(telegramBot())}
+      />
     </>
   )
 }

@@ -18,27 +18,8 @@ export default function SentMark({ sentAt }: { sentAt: number | null }) {
 
   return (
     <div ref={stage} className="sent-mark" data-mode={mode} aria-hidden="true">
-      <svg viewBox="0 0 48 44" className="still-screen" fill="none">
-        <defs>
-          <linearGradient id="mark-ink" x1="0" y1="0" x2="1" y2=".6">
-            <stop stopColor="#ff9b64" />
-            <stop offset=".46" stopColor="#ff4920" />
-            <stop offset="1" stopColor="#ce1b03" />
-          </linearGradient>
-        </defs>
-        <g transform="translate(6 5) rotate(-4 18 16)">
-          <path
-            d="M9 1h26l-5 8H4L9 1ZM6 12h26l-5 8H1l5-8ZM5 23h21l-5 8H0l5-8Z"
-            transform="translate(1 1.6)"
-            fill="#831204"
-          />
-          <path
-            d="M9 1h26l-5 8H4L9 1ZM6 12h26l-5 8H1l5-8ZM5 23h21l-5 8H0l5-8Z"
-            fill="url(#mark-ink)"
-            stroke="#ff925d"
-            strokeWidth=".24"
-          />
-        </g>
+      <svg viewBox="0 0 153 124" className="still-screen" overflow="hidden">
+        <image href="/assets/glass-stavio.webp" x="-8.5" y="-23" width="170" height="170" />
       </svg>
       {mode !== 'still' && <Canvas load={load} value={sentAt ?? 0} still />}
     </div>
