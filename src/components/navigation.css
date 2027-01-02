@@ -67,11 +67,29 @@
 .site-head .wordmark {
   position: relative;
   justify-self: start;
+  -webkit-tap-highlight-color: transparent;
   gap: 8px;
   font-size: clamp(24px, 2vw, 34px);
   font-weight: 770;
   letter-spacing: -0.07em;
   line-height: 1;
+}
+.site-head .wordmark:active {
+  opacity: 0.76;
+}
+/* Keep focus clear of the moving logo panes. Retain the outline in forced colors. */
+@media (forced-colors: none) {
+  .site-head .wordmark:focus-visible {
+    outline: none;
+  }
+  .wordmark:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    background: var(--accent);
+    transform: skewX(-31deg);
+  }
 }
 .wordmark svg {
   width: 1.04em;
@@ -209,7 +227,7 @@
     background-color: var(--fg);
   }
 }
-.site-head a:active {
+.site-head a:where(:not(.wordmark)):active {
   color: var(--accent);
   background-color: var(--rim);
 }
